@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c2185b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz Vishal">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Quiz Vishal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exam-hall serious but encouraging, Hinglish labels
+   IDEA: an OMR answer sheet and admit card — pink ruled paper, filled bubbles, a scorecard
+   PICTURE: the live question card with A–D bubbles; the result is an admit-card style scorecard
+   COLOUR and TYPE: OMR pink ground, ink black, magenta accent; Archivo headings, Hind body (Latin + Devanagari)
+   LAYOUT: one column up to 760px, stepper on setup, sticky bar + number palette in the test */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbe6ec,#170e12);--paper:light-dark(#fff,#24161c);--ink:light-dark(#1b1215,#f5eaee);
+--mute:light-dark(#6e5a61,#b8a2aa);--acc:light-dark(#c2185b,#ff73a6);--line:light-dark(#f1bdcc,#45293a);
+--ok:light-dark(#18794e,#4cc77a);--bad:light-dark(#c62828,#ff6b6b);--okbg:light-dark(#e2f5ea,#123222);--badbg:light-dark(#fde3e3,#3a1717);--rev:light-dark(#6a3fb5,#b694ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hind,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip;
+background-image:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--line) 45%,transparent) 31px 32px)}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 56px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:is(button,input,select):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.top{background:var(--acc);color:#fff;padding:20px max(4vw,14px) 22px}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(34px,9vw,50px);font-weight:800;letter-spacing:-.5px}
+.top p{margin:4px 0 0;opacity:.92;font-size:15px}
+.steps{display:flex;gap:6px}.steps i{width:30px;height:6px;border-radius:6px;background:#ffffff55}.steps i.on{background:#fff}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:16px}
+.card h2{font-size:24px;margin-bottom:4px}
+.lab{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:17px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.btn{background:var(--acc);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.row2{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.row2 .btn{flex:1 1 140px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.small{font-size:14px;color:var(--mute)}
+.grp{font:700 14px Archivo,sans-serif;color:var(--mute);margin:16px 0 6px}
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.ex{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:var(--paper)}
+.ex.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--paper);min-height:42px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.who b{color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line);padding:8px max(4vw,14px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.bar .grow{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font:800 19px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 10px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line)}
+.timer.low{color:#fff;background:var(--bad);border-color:var(--bad)}
+.prog{height:4px;background:var(--line);border-radius:4px;margin:8px auto 0;overflow:hidden;max-width:760px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.q{background:var(--paper);border:1.5px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;padding:18px 16px;margin-top:16px}
+.qn{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qt{font-size:19px;font-weight:600;margin:8px 0 14px;white-space:pre-line}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;background:var(--paper)}
+.bub{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 14px Archivo,sans-serif;transition:background .15s}
+.opt.sel{border-color:var(--ink)}.opt.sel .bub{background:var(--ink);color:var(--paper)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.tools .btn{padding:8px 6px;font-size:15px}
+@media(max-width:520px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.pal button{border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font:700 14px Archivo,sans-serif}
+.pal .a{background:var(--ok);border-color:var(--ok);color:#fff}
+.pal .v{border-color:var(--bad);color:var(--bad)}
+.pal .m{box-shadow:inset 0 0 0 3px var(--rev)}
+.pal .cur{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.legend .la::before{background:var(--ok);border-color:var(--ok)}.legend .lv::before{border-color:var(--bad)}.legend .lm::before{box-shadow:inset 0 0 0 3px var(--rev)}
+.sheet{position:fixed;inset:0;background:#0008;display:grid;place-items:end center;z-index:20;padding:12px}
+.sheet .card{width:100%;max-width:520px;margin:0}
+.score{font:800 clamp(52px,15vw,80px)/1 Archivo,sans-serif;color:var(--acc)}
+.sc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:560px){.sc{grid-template-columns:minmax(0,1fr)}}
+.air{background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 16px}
+.air b{display:block;font:800 clamp(34px,10vw,48px)/1 Archivo,sans-serif}
+.air span{font-size:14px;opacity:.85}
+.rows{margin-top:12px}
+.rowx{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rowx b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv{border-left:4px solid var(--line);padding:8px 0 8px 12px;margin-top:12px}
+.rv.ok{border-color:var(--ok)}.rv.bad{border-color:var(--bad)}
+.rv p{margin:2px 0}.rv .m{color:var(--mute);font-size:15px}
+.rv .x{white-space:pre-line;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid currentColor;margin-left:6px}
+.hist{font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header class="top" id="head"><div class="in">
+<div><h1>Quiz Vishal</h1><p>UPSC · SSC · Railway · UP exams · Police · TET · Banking — MCQ mock test</p></div>
+<div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+</div></header>
+
+<!-- STEP 1: student -->
+<main class="wrap" id="s1">
+<div class="card">
+<h2>Student details</h2>
+<p class="small">Ye naam aur jagah aapke scorecard aur rank list mein dikhenge.</p>
+<label class="lab" for="nm">Aapka naam</label>
+<input type="text" id="nm" maxlength="40" autocomplete="name" placeholder="Jaise: Vishal Gond">
+<div class="two">
+<div><label class="lab" for="st">State</label><select id="st"></select></div>
+<div><label class="lab" for="ct">District / City</label><input type="text" id="ct" maxlength="40" placeholder="Jaise: Samastipur"></div>
+</div>
+<p class="err" id="e1"></p>
+<div class="row2"><button class="btn" id="go1">Aage badho →</button></div>
+</div>
+<div class="card hist" id="histBox"><h2 style="font-size:20px">Pichle results</h2><div id="hist" class="small">Abhi koi test nahi diya.</div></div>
+</main>
+
+<!-- STEP 2: exam -->
+<main class="wrap hide" id="s2">
+<div class="card">
+<h2>Kaun sa exam?</h2>
+<p class="small">Exam chuno — marking aur subjects usi hisaab se set ho jayenge.</p>
+<div id="exList"></div>
+<p class="err" id="e2"></p>
+<div class="row2"><button class="btn ghost" data-back="s1">← Peeche</button><button class="btn" id="go2">Aage badho →</button></div>
+</div></main>
+
+<!-- STEP 3: subjects -->
+<main class="wrap hide" id="s3">
+<div class="card">
+<h2>Kaun sa subject?</h2>
+<p class="small" id="exNote"></p>
+<div class="chips" style="margin-top:10px"><button class="chip" id="allSub">Sab subjects</button><button class="chip" id="exSub">Exam ke subjects</button></div>
+<div class="chips" id="subList" style="margin-top:10px"></div>
+<p class="err" id="e3"></p>
+<div class="row2"><button class="btn ghost" data-back="s2">← Peeche</button><button class="btn" id="go3">Aage badho →</button></div>
+</div></main>
+
+<!-- STEP 4: settings -->
+<main class="wrap hide" id="s4">
+<div class="card">
+<h2>Test settings</h2>
+<div class="who" id="who4"></div>
+<label class="lab">Kitne MCQ practice karne hain?</label>
+<div class="chips" id="qnChips"></div>
+<input type="number" id="qn" min="5" max="500" value="25" style="margin-top:8px" aria-label="Number of questions">
+<label class="lab">Timer (minutes)</label>
+<div class="chips" id="tmChips"></div>
+<input type="number" id="tm" min="1" max="300" value="20" style="margin-top:8px" aria-label="Timer in minutes">
+<div class="two">
+<div><label class="lab" for="mk">Sahi jawab pe marks</label><input type="number" id="mk" step="0.25" min="0.25" value="2"></div>
+<div><label class="lab" for="ng">Galat jawab pe minus (negative)</label><input type="number" id="ng" step="0.01" min="0" value="0.5"></div>
+</div>
+<p class="small">Marking exam ke common pattern se bhari hai — latest notification se mila lena, chaho to badal do.</p>
+<p class="err" id="e4"></p>
+<div class="row2"><button class="btn ghost" data-back="s3">← Peeche</button><button class="btn" id="go4">Test shuru karo</button></div>
+</div></main>
+
+<!-- TEST -->
+<div id="test" class="hide">
+<div class="bar"><div class="in">
+<button class="btn ghost" id="quit">Exit</button>
+<div class="grow" id="tTitle"></div>
+<span class="timer" id="timer">00:00</span>
+<button class="btn" id="sub">Submit</button>
+</div><div class="prog"><i id="pbar"></i></div></div>
+<main class="wrap">
+<div class="q">
+<div class="qn"><span id="qno"></span><span id="qsub"></span></div>
+<div class="qt" id="qt"></div>
+<div id="opts"></div>
+</div>
+<div class="tools">
+<button class="btn ghost" id="prev">← Previous</button>
+<button class="btn ghost" id="mark">Mark for review</button>
+<button class="btn ghost" id="clr">Clear</button>
+<button class="btn" id="next">Save & Next →</button>
+</div>
+<div class="card">
+<h3 style="font-size:18px">Question palette</h3>
+<div class="legend"><span class="la">Answered</span><span class="lv">Dekha, jawab nahi</span><span class="lm">Review ke liye</span></div>
+<div class="pal" id="pal"></div>
+</div>
+</main></div>
+
+<!-- RESULT -->
+<main class="wrap hide" id="res"></main>
+
+<div class="sheet hide" id="sheet"><div class="card" id="sheetIn"></div></div>
+
+<script>
+{
+const SUBN={H:"History",P:"Polity",G:"Geography",E:"Economy",S:"Science",U:"UP GK",K:"General GK",N:"English",I:"हिंदी",C:"Computer",A:"Current Affairs"};
+const SUBJECTS=["Maths","Reasoning","English","हिंदी","General GK","Current Affairs","History","Polity","Geography","Economy","Science","Computer","UP GK"];
+const RAW=[
+["H","Which Harappan site had a dockyard?","Lothal|Kalibangan|Banawali|Dholavira",0,"Lothal (Gujarat), on the Bhogava river, had a brick dockyard — evidence of sea trade."],
+["H","The Great Bath was found at:","Mohenjo-daro|Harappa|Lothal|Ropar",0,"The Great Bath is the best-known structure of Mohenjo-daro (Sindh, Pakistan)."],
+["H","The Gayatri Mantra is found in which Veda?","Rigveda|Samaveda|Yajurveda|Atharvaveda",0,"The Gayatri Mantra, addressed to Savitri (Sun), is in the third Mandala of the Rigveda."],
+["H","Where did Gautama Buddha deliver his first sermon?","Sarnath|Bodh Gaya|Kushinagar|Lumbini",0,"First sermon (Dharmachakra Pravartana) at Sarnath near Varanasi. Enlightenment: Bodh Gaya; birth: Lumbini; death: Kushinagar."],
+["H","Who was the first Tirthankara of Jainism?","Rishabhanatha|Parshvanatha|Mahavira|Neminatha",0,"Rishabhanatha (Adinath) was the 1st; Parshvanatha the 23rd; Mahavira the 24th."],
+["H","Who wrote the Arthashastra?","Kautilya|Kalidasa|Banabhatta|Megasthenes",0,"Kautilya (Chanakya/Vishnugupta), minister of Chandragupta Maurya, wrote the Arthashastra on statecraft."],
+["H","'Indica' was written by:","Megasthenes|Fa-Hien|Hiuen Tsang|Ptolemy",0,"Megasthenes, Greek ambassador of Seleucus to Chandragupta Maurya's court, wrote Indica."],
+["H","The Kalinga war was fought by Ashoka in about:","261 BCE|273 BCE|232 BCE|305 BCE",0,"Ashoka fought Kalinga about 261 BCE; the bloodshed turned him towards Buddhism (Rock Edict XIII)."],
+["H","Which Gupta ruler is called the 'Napoleon of India'?","Samudragupta|Chandragupta I|Chandragupta II|Skandagupta",0,"Historian V.A. Smith called Samudragupta the Napoleon of India for his wide conquests."],
+["H","The Prayag Prashasti (Allahabad Pillar inscription) was composed by:","Harisena|Kalidasa|Ravikirti|Banabhatta",0,"Harisena, court poet of Samudragupta, composed it; it lists Samudragupta's conquests."],
+["H","Which Chinese pilgrim visited India during Harshavardhana's reign?","Hiuen Tsang|Fa-Hien|I-Tsing|Sung Yun",0,"Hiuen Tsang (Xuanzang) visited during Harsha's time; Fa-Hien came during Chandragupta II's reign."],
+["H","In the Second Battle of Tarain (1192), Prithviraj Chauhan was defeated by:","Muhammad Ghori|Mahmud of Ghazni|Qutb-ud-din Aibak|Iltutmish",0,"Ghori lost the First Battle (1191) but defeated Prithviraj in the Second Battle of Tarain, 1192."],
+["H","Who founded the Slave (Mamluk) dynasty of Delhi?","Qutb-ud-din Aibak|Iltutmish|Balban|Razia Sultan",0,"Qutb-ud-din Aibak founded it in 1206."],
+["H","Construction of the Qutub Minar was completed by:","Iltutmish|Qutb-ud-din Aibak|Alauddin Khalji|Firoz Shah Tughlaq",0,"Aibak started it; Iltutmish completed it (later repaired by Firoz Shah Tughlaq)."],
+["H","Token currency (copper/brass coins) was introduced by:","Muhammad bin Tughlaq|Alauddin Khalji|Sher Shah Suri|Balban",0,"Muhammad bin Tughlaq introduced token currency; it failed because of large-scale forgery."],
+["H","The First Battle of Panipat (1526) was fought between:","Babur and Ibrahim Lodi|Akbar and Hemu|Babur and Rana Sanga|Humayun and Sher Shah",0,"Babur defeated Ibrahim Lodi in 1526 and founded the Mughal Empire. Second Panipat (1556): Akbar vs Hemu."],
+["H","The Battle of Haldighati (1576) was fought between Akbar's army and:","Maharana Pratap|Rana Sanga|Shivaji|Hemu",0,"Mughal forces under Man Singh fought Maharana Pratap of Mewar at Haldighati in 1576."],
+["H","Din-i-Ilahi was started by:","Akbar|Jahangir|Shah Jahan|Aurangzeb",0,"Akbar started Din-i-Ilahi (Tauhid-i-Ilahi) in 1582."],
+["H","The Buland Darwaza at Fatehpur Sikri commemorates Akbar's conquest of:","Gujarat|Bengal|Kashmir|Deccan",0,"Akbar built the Buland Darwaza to mark his victory over Gujarat."],
+["H","The Battle of Plassey was fought in:","1757|1764|1761|1857",0,"Plassey 1757: Robert Clive defeated Siraj-ud-Daulah. Buxar was 1764."],
+["H","The Battle of Buxar (1764) was won by the British against the combined forces of Mir Qasim, Shuja-ud-Daulah and:","Shah Alam II|Siraj-ud-Daulah|Tipu Sultan|Haider Ali",0,"Buxar 1764: the British defeated Mir Qasim, Shuja-ud-Daulah (Awadh) and Mughal emperor Shah Alam II."],
+["H","The Doctrine of Lapse was introduced by:","Lord Dalhousie|Lord Wellesley|Lord Cornwallis|Lord Canning",0,"Dalhousie annexed Satara, Jhansi, Nagpur etc. using the Doctrine of Lapse."],
+["H","The Subsidiary Alliance system was introduced by:","Lord Wellesley|Lord Dalhousie|Warren Hastings|Lord Hastings",0,"Lord Wellesley (1798); Hyderabad was the first to accept it."],
+["H","The Revolt of 1857 began at Meerut on:","10 May 1857|29 March 1857|10 June 1857|1 May 1857",0,"Sepoys revolted at Meerut on 10 May 1857 and marched to Delhi. Mangal Pandey's incident at Barrackpore was on 29 March."],
+["H","The first President of the Indian National Congress was:","W.C. Bonnerjee|A.O. Hume|Dadabhai Naoroji|Surendranath Banerjee",0,"INC was founded in 1885 (Bombay); W.C. Bonnerjee presided over the first session. A.O. Hume was the founder."],
+["H","The Partition of Bengal (1905) was done by:","Lord Curzon|Lord Minto|Lord Ripon|Lord Hardinge",0,"Lord Curzon partitioned Bengal in 1905; it was annulled in 1911 under Lord Hardinge."],
+["H","The Jallianwala Bagh massacre took place on:","13 April 1919|6 April 1919|13 April 1920|26 January 1930",0,"General Dyer ordered firing at Amritsar on 13 April 1919 (Baisakhi)."],
+["H","The Non-Cooperation Movement was withdrawn after the incident at:","Chauri Chaura|Champaran|Kheda|Bardoli",0,"After the Chauri Chaura violence (Gorakhpur, Feb 1922) Gandhiji withdrew the movement."],
+["H","The Dandi March began on 12 March 1930 from:","Sabarmati Ashram|Wardha|Sevagram|Porbandar",0,"Gandhiji marched from Sabarmati Ashram to Dandi to break the salt law, starting Civil Disobedience."],
+["H","The slogan 'Do or Die' was given during the:","Quit India Movement|Non-Cooperation Movement|Civil Disobedience Movement|Swadeshi Movement",0,"Gandhiji gave 'Do or Die' at the Bombay session on 8 August 1942 (Quit India)."],
+["H","The Poorna Swaraj resolution was passed at which Congress session?","Lahore 1929|Karachi 1931|Calcutta 1928|Lucknow 1916",0,"Lahore session 1929, presided by Jawaharlal Nehru; 26 January 1930 was celebrated as Independence Day."],
+["H","The Simon Commission was boycotted mainly because:","It had no Indian member|It proposed partition|It was led by Gandhi|It abolished provinces",0,"All seven members were British; Indians protested with 'Simon Go Back' (1928)."],
+["H","'Swaraj is my birthright and I shall have it' was said by:","Bal Gangadhar Tilak|Lala Lajpat Rai|Bipin Chandra Pal|Gopal Krishna Gokhale",0,"Bal Gangadhar Tilak gave this slogan."],
+["H","Arya Samaj was founded in 1875 by:","Swami Dayanand Saraswati|Swami Vivekananda|Raja Ram Mohan Roy|Keshab Chandra Sen",0,"Dayanand Saraswati founded Arya Samaj in Bombay (1875); slogan 'Go back to the Vedas'."],
+["H","Brahmo Samaj was founded by:","Raja Ram Mohan Roy|Debendranath Tagore|Ishwar Chandra Vidyasagar|Dayanand Saraswati",0,"Raja Ram Mohan Roy founded Brahmo Sabha in 1828, later called Brahmo Samaj."],
+["H","The Cabinet Mission came to India in:","1946|1942|1945|1947",0,"The Cabinet Mission (Pethick-Lawrence, Cripps, Alexander) came in 1946; it proposed the Constituent Assembly."],
+["H","Who founded the Maurya dynasty?","Chandragupta Maurya|Ashoka|Bindusara|Bimbisara",0,"Chandragupta Maurya, with Chanakya's help, founded the Maurya Empire around 321 BCE."],
+["H","Ibadat Khana at Fatehpur Sikri was built by:","Akbar|Shah Jahan|Humayun|Jahangir",0,"Akbar built Ibadat Khana (1575) for religious discussions."],
+["P","The Constitution of India was adopted on:","26 November 1949|26 January 1950|15 August 1947|26 January 1949",0,"Adopted 26 Nov 1949 (Constitution Day); came fully into force on 26 Jan 1950."],
+["P","Who was the Chairman of the Drafting Committee of the Constitution?","B.R. Ambedkar|Rajendra Prasad|Jawaharlal Nehru|B.N. Rau",0,"Dr B.R. Ambedkar chaired the Drafting Committee; Rajendra Prasad was President of the Constituent Assembly; B.N. Rau was Constitutional Advisor."],
+["P","Who was the President of the Constituent Assembly?","Rajendra Prasad|B.R. Ambedkar|Sachchidananda Sinha|Sardar Patel",0,"Dr Rajendra Prasad was the permanent President; Sachchidananda Sinha was the temporary President."],
+["P","Fundamental Rights are in which Part of the Constitution?","Part III|Part IV|Part IVA|Part II",0,"Part III, Articles 12–35. Part IV = DPSP; Part IVA = Fundamental Duties."],
+["P","Directive Principles of State Policy were borrowed from the Constitution of:","Ireland|USA|UK|Canada",0,"DPSP came from Ireland. Fundamental Rights and judicial review: USA. Parliamentary system: UK."],
+["P","Fundamental Duties were added by which Amendment?","42nd Amendment, 1976|44th Amendment, 1978|52nd Amendment, 1985|86th Amendment, 2002",0,"On the Swaran Singh Committee's recommendation; Article 51A. The idea came from the USSR."],
+["P","Which Article did Ambedkar call the 'heart and soul' of the Constitution?","Article 32|Article 14|Article 21|Article 19",0,"Article 32 — Right to Constitutional Remedies (writs from the Supreme Court)."],
+["P","Abolition of untouchability is provided under:","Article 17|Article 15|Article 18|Article 23",0,"Article 17 abolishes untouchability. Article 18 abolishes titles."],
+["P","Right to Education (Article 21A) was inserted by:","86th Amendment, 2002|73rd Amendment, 1992|91st Amendment, 2003|42nd Amendment, 1976",0,"86th Amendment 2002 — free and compulsory education for children aged 6–14."],
+["P","Right to Property was removed from Fundamental Rights by:","44th Amendment|42nd Amendment|24th Amendment|25th Amendment",0,"44th Amendment (1978); it is now a legal right under Article 300A."],
+["P","The minimum age to become President of India is:","35 years|30 years|25 years|40 years",0,"President: 35. Lok Sabha member: 25. Rajya Sabha member: 30."],
+["P","How many members can the President nominate to the Rajya Sabha?","12|2|10|14",0,"12 members with special knowledge of literature, science, art and social service (Article 80)."],
+["P","Who certifies whether a bill is a Money Bill?","Speaker of Lok Sabha|President|Chairman of Rajya Sabha|Finance Minister",0,"Under Article 110, the Speaker's decision on a Money Bill is final."],
+["P","A joint sitting of both Houses of Parliament is presided over by:","Speaker of Lok Sabha|President|Vice-President|Prime Minister",0,"Article 108: the President summons it; the Speaker presides."],
+["P","National Emergency is declared under:","Article 352|Article 356|Article 360|Article 365",0,"352 National Emergency; 356 President's Rule; 360 Financial Emergency."],
+["P","Financial Emergency is provided under:","Article 360|Article 352|Article 356|Article 368",0,"Article 360 — it has never been declared so far."],
+["P","The ex-officio Chairman of the Rajya Sabha is:","Vice-President|President|Speaker|Prime Minister",0,"The Vice-President is the ex-officio Chairman of the Rajya Sabha (Article 64)."],
+["P","Constitutional status to Panchayati Raj was given by:","73rd Amendment|74th Amendment|72nd Amendment|61st Amendment",0,"73rd Amendment 1992 (Part IX, Schedule 11). 74th gave status to urban local bodies."],
+["P","Which state first implemented Panchayati Raj?","Rajasthan|Andhra Pradesh|Gujarat|Uttar Pradesh",0,"Nehru inaugurated it at Nagaur, Rajasthan on 2 October 1959."],
+["P","GST was introduced through which Constitutional Amendment?","101st|100th|102nd|103rd",0,"101st Amendment Act 2016; GST came into force on 1 July 2017."],
+["P","The anti-defection law is in which Schedule?","Tenth Schedule|Ninth Schedule|Eighth Schedule|Eleventh Schedule",0,"Added by the 52nd Amendment, 1985."],
+["P","How many languages are in the Eighth Schedule?","22|18|14|24",0,"22 languages; the last four (Bodo, Dogri, Maithili, Santhali) were added by the 92nd Amendment 2003."],
+["P","The Comptroller and Auditor General of India is appointed under:","Article 148|Article 76|Article 124|Article 280",0,"148 CAG; 76 Attorney General; 124 Supreme Court; 280 Finance Commission."],
+["P","The writ meaning 'to have the body' is:","Habeas Corpus|Mandamus|Certiorari|Quo Warranto",0,"Habeas Corpus protects against illegal detention. Mandamus = 'we command'."],
+["P","The words 'Socialist' and 'Secular' were added to the Preamble by:","42nd Amendment|44th Amendment|1st Amendment|24th Amendment",0,"42nd Amendment 1976 added Socialist, Secular and Integrity."],
+["P","The Election Commission of India is provided under:","Article 324|Article 315|Article 280|Article 148",0,"Article 324. Article 315 is about Public Service Commissions."],
+["P","The basic structure doctrine was laid down in:","Kesavananda Bharati case|Golaknath case|Minerva Mills case|Maneka Gandhi case",0,"Kesavananda Bharati vs State of Kerala (1973)."],
+["P","The Finance Commission is constituted under:","Article 280|Article 270|Article 112|Article 266",0,"The President constitutes it every five years under Article 280."],
+["P","The Governor of a state is appointed by:","President|Prime Minister|Chief Minister|Chief Justice",0,"Article 155: the President appoints the Governor."],
+["P","The Annual Financial Statement (Budget) is under:","Article 112|Article 110|Article 117|Article 265",0,"Article 112 — Annual Financial Statement laid before Parliament."],
+["P","Who appoints the Prime Minister?","President|Lok Sabha Speaker|Chief Justice|Vice-President",0,"Article 75: the President appoints the PM."],
+["P","How many seats does Uttar Pradesh have in the Lok Sabha?","80|85|71|403",0,"UP has 80 Lok Sabha seats — the most of any state."],
+["P","Concept of the 'Rule of Law' is taken from:","Britain|USA|Canada|Australia",0,"Rule of Law, parliamentary government and single citizenship come from the UK."],
+["P","Concurrent List was borrowed from the Constitution of:","Australia|Canada|USA|Japan",0,"Concurrent List and freedom of trade come from Australia."],
+["P","Who is the guardian of the Fundamental Rights?","Supreme Court|Parliament|President|Prime Minister",0,"The Supreme Court protects Fundamental Rights through writs under Article 32."],
+["G","The Tropic of Cancer does NOT pass through:","Odisha|Rajasthan|Tripura|Jharkhand",0,"It passes through Gujarat, Rajasthan, MP, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram — not Odisha."],
+["G","The highest peak of the Western Ghats is:","Anamudi|Doddabetta|Mahendragiri|Kalsubai",0,"Anamudi (2,695 m) in Kerala is the highest peak in South India."],
+["G","The largest state of India by area is:","Rajasthan|Madhya Pradesh|Maharashtra|Uttar Pradesh",0,"Rajasthan is the largest by area; Goa is the smallest; UP is the largest by population."],
+["G","The Indian Standard Meridian (82.5° E) passes near:","Mirzapur|Varanasi|Prayagraj|Jabalpur",0,"82°30′ E passes near Mirzapur in Uttar Pradesh."],
+["G","Black soil is also known as:","Regur|Bhabar|Khadar|Bhangar",0,"Black (regur) soil holds moisture and is best for cotton. Khadar = new alluvium; Bhangar = old alluvium."],
+["G","India and Sri Lanka are separated by:","Palk Strait|Ten Degree Channel|Duncan Passage|Eight Degree Channel",0,"Palk Strait. Ten Degree Channel separates Andaman from Nicobar."],
+["G","The Ten Degree Channel separates:","Andaman and Nicobar|India and Sri Lanka|Lakshadweep and Maldives|Little and South Andaman",0,"The 10° Channel lies between the Andaman and Nicobar groups."],
+["G","The ozone layer is mainly found in the:","Stratosphere|Troposphere|Mesosphere|Thermosphere",0,"Ozone absorbs UV rays in the stratosphere (about 15–35 km)."],
+["G","The largest ocean is:","Pacific|Atlantic|Indian|Arctic",0,"The Pacific Ocean is the largest and deepest (Mariana Trench)."],
+["G","The longest river in the world is:","Nile|Amazon|Yangtze|Mississippi",0,"The Nile (about 6,650 km) is generally taken as the longest."],
+["G","The largest brackish-water lagoon in India is:","Chilika|Pulicat|Vembanad|Wular",0,"Chilika Lake, Odisha."],
+["G","The largest freshwater lake in India is:","Wular|Dal|Loktak|Sambhar",0,"Wular Lake (J&K), fed by the Jhelum. Sambhar is a salt lake."],
+["G","The Narmada flows westward through a:","Rift valley|Delta|Plateau surface|Glacial valley",0,"The Narmada flows west through a rift valley between the Vindhyas and Satpuras and forms an estuary."],
+["G","The Hirakud dam is on which river?","Mahanadi|Godavari|Krishna|Damodar",0,"Hirakud (Odisha) on the Mahanadi is among the longest earthen dams."],
+["G","The Bhakra Nangal dam is built on:","Sutlej|Beas|Ravi|Chenab",0,"Bhakra dam (Himachal Pradesh) on the Sutlej; reservoir: Gobind Sagar."],
+["G","The Tehri dam is built on:","Bhagirathi|Alaknanda|Yamuna|Ganga",0,"Tehri dam (Uttarakhand) is on the Bhagirathi."],
+["G","Kaziranga National Park is famous for:","One-horned rhinoceros|Asiatic lion|Snow leopard|Royal Bengal tiger only",0,"Kaziranga (Assam) has the largest population of the one-horned rhino."],
+["G","India's first national park (1936) is now called:","Jim Corbett National Park|Kanha|Gir|Bandipur",0,"Established as Hailey National Park in 1936, now Jim Corbett NP, Uttarakhand."],
+["G","Which of these is a Rabi crop?","Wheat|Rice|Maize|Cotton",0,"Rabi crops are sown in winter and harvested in spring: wheat, gram, mustard, barley."],
+["G","The Equator passes through:","Kenya|Egypt|Nigeria|Sudan",0,"The Equator passes through Kenya, Uganda, Somalia, DR Congo, Brazil, Indonesia, etc."],
+["G","An earthquake is recorded by a:","Seismograph|Barometer|Hygrometer|Anemometer",0,"Seismograph; Barometer = pressure; Hygrometer = humidity; Anemometer = wind speed."],
+["G","'Loo' is a:","Hot dry wind of North India in summer|Cold wind of Kashmir|Monsoon wind of Kerala|Sea breeze",0,"Loo blows over the northern plains in May–June."],
+["G","The place with the highest rainfall in India is:","Mawsynram|Cherrapunji|Agumbe|Shillong",0,"Mawsynram, Meghalaya (Khasi Hills)."],
+["G","Asia and North America are separated by:","Bering Strait|Strait of Gibraltar|Strait of Malacca|Hormuz Strait",0,"Bering Strait. Gibraltar separates Europe and Africa."],
+["G","The largest delta in the world is:","Sundarbans (Ganga–Brahmaputra)|Nile delta|Mekong delta|Mississippi delta",0,"The Ganga–Brahmaputra delta (Sundarbans) is the largest."],
+["G","The southernmost point of India is:","Indira Point|Kanyakumari|Rameswaram|Port Blair",0,"Indira Point, Great Nicobar. Kanyakumari is the southern tip of the mainland."],
+["G","The Bhagirathi and Alaknanda meet at:","Devprayag|Rudraprayag|Karnaprayag|Haridwar",0,"They meet at Devprayag to form the Ganga."],
+["G","The planet closest to the Sun is:","Mercury|Venus|Mars|Earth",0,"Mercury is the closest and smallest planet."],
+["G","The largest continent is:","Asia|Africa|North America|Europe",0,"Asia is the largest continent by area and population."],
+["G","Which river is called the 'Sorrow of Bihar'?","Kosi|Gandak|Son|Ghaghara",0,"The Kosi changes course often and causes floods."],
+["G","Which river is called the 'Sorrow of Bengal'?","Damodar|Hooghly|Teesta|Subarnarekha",0,"The Damodar was known for floods; the DVC project tamed it."],
+["E","The Reserve Bank of India was established on:","1 April 1935|1 January 1949|15 August 1947|1 April 1950",0,"Set up on 1 April 1935; nationalised on 1 January 1949."],
+["E","Repo rate is the rate at which:","RBI lends to commercial banks|Banks lend to the public|RBI borrows from banks|Government borrows from RBI",0,"Repo = RBI lends short-term to banks against securities. Reverse repo is the opposite."],
+["E","NITI Aayog replaced the:","Planning Commission|Finance Commission|National Development Council|Election Commission",0,"NITI Aayog was formed on 1 January 2015, replacing the Planning Commission (1950)."],
+["E","GST came into force in India on:","1 July 2017|1 April 2017|8 November 2016|1 January 2018",0,"GST was launched on 1 July 2017."],
+["E","The RBI's inflation target is based on:","CPI (Combined)|WPI|GDP deflator|CPI-IW",0,"Target: 4% CPI-Combined inflation with a band of ±2%."],
+["E","The Green Revolution in India is mainly associated with:","Wheat|Pulses|Oilseeds|Milk",0,"High-yielding wheat varieties; M.S. Swaminathan is called its father in India."],
+["E","Operation Flood (White Revolution) is linked with:","Verghese Kurien|M.S. Swaminathan|Norman Borlaug|C. Subramaniam",0,"Dr Verghese Kurien led Operation Flood for milk."],
+["E","MGNREGA guarantees how many days of wage employment a year?","100|120|150|90",0,"At least 100 days per rural household (Act of 2005)."],
+["E","SEBI got statutory status in:","1992|1988|1991|1995",0,"Set up in 1988; statutory status under the SEBI Act 1992."],
+["E","The ₹1 note is issued by:","Ministry of Finance|RBI|SBI|NITI Aayog",0,"The ₹1 note is issued by the Government (Ministry of Finance) and signed by the Finance Secretary; other notes by RBI."],
+["E","The Second Five-Year Plan was based on the:","Mahalanobis model|Harrod-Domar model|Gandhian model|Rao-Manmohan model",0,"Second Plan (1956–61): Mahalanobis model, focus on heavy industry. First Plan: Harrod-Domar, agriculture."],
+["E","The headquarters of SIDBI is in:","Lucknow|Mumbai|New Delhi|Kolkata",0,"SIDBI (1990) is headquartered in Lucknow."],
+["E","NABARD was established in:","1982|1969|1975|1991",0,"NABARD was set up on 12 July 1982."],
+["E","Demonetisation of ₹500 and ₹1000 notes was announced on:","8 November 2016|1 July 2017|8 November 2017|1 April 2016",0,"Announced on 8 November 2016."],
+["E","The Laffer curve shows the relation between:","Tax rate and tax revenue|Inflation and unemployment|Income and consumption|Price and demand",0,"Laffer curve: tax rate vs revenue. Phillips curve: inflation vs unemployment."],
+["E","Stagflation means:","High inflation with stagnant growth|Low inflation with high growth|Deflation with growth|High growth with high employment",0,"Stagflation = stagnation + inflation."],
+["E","Which of these is a direct tax?","Income tax|GST|Customs duty|Excise duty",0,"Direct taxes are paid by the person on whom they are levied: income tax, corporate tax."],
+["E","CRR (Cash Reserve Ratio) is the share of deposits that banks keep:","With RBI as cash|In gold|In government securities|As loans",0,"CRR = cash with RBI; SLR = liquid assets (cash, gold, G-secs) kept by the bank itself."],
+["E","Pradhan Mantri Jan Dhan Yojana was launched in:","2014|2015|2016|2012",0,"Launched on 28 August 2014 for financial inclusion."],
+["E","PM MUDRA Yojana gives loans to:","Micro and small non-farm enterprises|Large industries|Farmers only|Foreign investors",0,"Launched in 2015; categories Shishu, Kishore, Tarun."],
+["E","The World Bank headquarters is in:","Washington D.C.|New York|Geneva|Paris",0,"World Bank and IMF are both in Washington D.C."],
+["S","The SI unit of force is:","Newton|Joule|Watt|Pascal",0,"Force = mass × acceleration, unit newton (N)."],
+["S","The SI unit of power is:","Watt|Joule|Newton|Volt",0,"Power = work/time, unit watt (W)."],
+["S","1 horsepower is approximately equal to:","746 W|1000 W|550 W|750 kW",0,"1 hp ≈ 746 watts."],
+["S","The speed of light in vacuum is about:","3 × 10⁸ m/s|3 × 10⁶ m/s|3 × 10⁵ m/s|340 m/s",0,"About 3 × 10⁸ m/s. 340 m/s is roughly the speed of sound in air."],
+["S","Sound cannot travel through:","Vacuum|Water|Steel|Air",0,"Sound needs a medium; it travels fastest in solids."],
+["S","Splitting of white light into seven colours is called:","Dispersion|Reflection|Diffraction|Polarisation",0,"Dispersion by a prism (or raindrops, forming a rainbow)."],
+["S","Dentists use which mirror?","Concave|Convex|Plane|Cylindrical",0,"A concave mirror gives an enlarged image of teeth."],
+["S","The rear-view mirror of a vehicle is:","Convex|Concave|Plane|Parabolic",0,"A convex mirror gives a wider field of view."],
+["S","The unit of electrical resistance is:","Ohm|Ampere|Volt|Coulomb",0,"Ohm (Ω). Current = ampere; potential difference = volt."],
+["S","Kilowatt-hour (kWh) is a unit of:","Energy|Power|Current|Force",0,"1 kWh = 3.6 × 10⁶ J; it is the 'unit' on electricity bills."],
+["S","Myopia (short-sightedness) is corrected using a:","Concave lens|Convex lens|Bifocal lens|Cylindrical lens",0,"Myopia: concave lens. Hypermetropia: convex lens. Astigmatism: cylindrical lens."],
+["S","A fuse wire should have:","Low melting point and high resistance|High melting point|Low resistance|No resistance",0,"It melts when excess current flows, protecting the circuit."],
+["S","Absolute zero is:","−273.15 °C|0 °C|−100 °C|−373 °C",0,"0 K = −273.15 °C."],
+["S","The chemical formula of baking soda is:","NaHCO₃|Na₂CO₃|NaCl|CaCO₃",0,"Baking soda: sodium bicarbonate NaHCO₃. Washing soda: Na₂CO₃·10H₂O."],
+["S","Plaster of Paris is:","CaSO₄·½H₂O|CaSO₄·2H₂O|CaCO₃|CaOCl₂",0,"CaSO₄·½H₂O. Gypsum is CaSO₄·2H₂O; bleaching powder is CaOCl₂."],
+["S","Laughing gas is:","Nitrous oxide (N₂O)|Nitric oxide (NO)|Nitrogen dioxide|Ammonia",0,"N₂O, used as a mild anaesthetic."],
+["S","The pH of pure water at 25 °C is:","7|0|14|5",0,"Neutral = 7; below 7 acidic; above 7 basic."],
+["S","The most abundant gas in the atmosphere is:","Nitrogen|Oxygen|Argon|Carbon dioxide",0,"Nitrogen ≈ 78%, oxygen ≈ 21%, argon ≈ 0.93%."],
+["S","The hardest natural substance is:","Diamond|Graphite|Quartz|Iron",0,"Diamond, an allotrope of carbon."],
+["S","Galvanisation is coating iron with:","Zinc|Tin|Copper|Chromium",0,"A zinc coating prevents rusting."],
+["S","Which metal is liquid at room temperature?","Mercury|Sodium|Gallium|Lead",0,"Mercury. (Gallium melts at about 30 °C.)"],
+["S","Vinegar contains:","Acetic acid|Citric acid|Tartaric acid|Lactic acid",0,"About 5–8% acetic acid."],
+["S","LPG mainly consists of:","Butane and propane|Methane|Ethane|Hydrogen",0,"LPG: butane + propane. CNG is mainly methane."],
+["S","The lightest element is:","Hydrogen|Helium|Lithium|Oxygen",0,"Hydrogen, atomic number 1."],
+["S","The atomic number of an element is the number of:","Protons|Neutrons|Electrons + neutrons|Nucleons",0,"Atomic number = protons; mass number = protons + neutrons."],
+["S","The powerhouse of the cell is:","Mitochondria|Ribosome|Golgi body|Nucleus",0,"Mitochondria produce ATP through respiration."],
+["S","Scurvy is caused by deficiency of:","Vitamin C|Vitamin A|Vitamin D|Vitamin B₁",0,"Vitamin C — scurvy; A — night blindness; D — rickets; B₁ — beriberi."],
+["S","Rickets is caused by deficiency of:","Vitamin D|Vitamin C|Vitamin K|Vitamin E",0,"Vitamin D is needed for calcium absorption."],
+["S","Night blindness is caused by deficiency of:","Vitamin A|Vitamin B₁₂|Vitamin C|Vitamin K",0,"Vitamin A (retinol)."],
+["S","Goitre is caused by deficiency of:","Iodine|Iron|Calcium|Sodium",0,"Iodine is needed for thyroxine made by the thyroid."],
+["S","The largest gland in the human body is:","Liver|Pancreas|Thyroid|Pituitary",0,"Liver. Pituitary is called the master gland."],
+["S","Insulin is secreted by:","Pancreas|Liver|Kidney|Thyroid",0,"Beta cells of the islets of Langerhans in the pancreas."],
+["S","Malaria is caused by:","Plasmodium|Bacteria|Virus|Fungus",0,"Plasmodium (a protozoan), spread by the female Anopheles mosquito."],
+["S","Dengue is spread by:","Aedes mosquito|Anopheles mosquito|Culex mosquito|Housefly",0,"Aedes aegypti spreads dengue, chikungunya and Zika."],
+["S","The number of bones in an adult human is:","206|208|300|212",0,"206 in adults; a newborn has about 300."],
+["S","The smallest bone in the human body is:","Stapes|Femur|Incus|Malleus",0,"Stapes, in the middle ear. Femur is the longest."],
+["S","Haemoglobin contains:","Iron|Magnesium|Copper|Zinc",0,"Iron; chlorophyll contains magnesium."],
+["S","Penicillin was discovered by:","Alexander Fleming|Louis Pasteur|Edward Jenner|Robert Koch",0,"Fleming, 1928. Jenner made the smallpox vaccine."],
+["S","The number of chromosomes in a human body cell is:","46|23|44|48",0,"46 (23 pairs); gametes have 23."],
+["S","The functional unit of the kidney is:","Nephron|Neuron|Alveolus|Villus",0,"Nephron. Neuron = nerve cell; alveoli = lungs."],
+["S","Photosynthesis takes place in the:","Chloroplast|Mitochondria|Ribosome|Vacuole",0,"Chloroplasts contain chlorophyll."],
+["S","The universal blood donor group is:","O negative|AB positive|A positive|B negative",0,"O negative is the universal donor; AB positive is the universal recipient."],
+["S","Normal blood pressure of an adult is about:","120/80 mm Hg|140/100 mm Hg|90/60 mm Hg|160/90 mm Hg",0,"120 systolic / 80 diastolic mm Hg."],
+["U","Uttar Pradesh Diwas is celebrated on:","24 January|1 November|26 January|15 August",0,"United Provinces was renamed Uttar Pradesh on 24 January 1950."],
+["U","The High Court of Uttar Pradesh is located at:","Prayagraj|Lucknow|Kanpur|Varanasi",0,"Allahabad High Court at Prayagraj; a bench sits at Lucknow."],
+["U","How many districts does Uttar Pradesh have?","75|71|80|78",0,"75 districts grouped into 18 divisions."],
+["U","How many administrative divisions (mandal) are there in UP?","18|17|20|15",0,"UP has 18 divisions."],
+["U","How many members are in the UP Vidhan Sabha?","403|404|400|425",0,"403 elected members. Vidhan Parishad has 100 members."],
+["U","How many Rajya Sabha seats does Uttar Pradesh have?","31|30|35|80",0,"UP has 31 Rajya Sabha seats and 80 Lok Sabha seats."],
+["U","The state animal of Uttar Pradesh is:","Barasingha (swamp deer)|Tiger|Nilgai|Blackbuck",0,"State animal: Barasingha; bird: Sarus crane; flower: Palash; tree: Ashoka."],
+["U","The state bird of Uttar Pradesh is:","Sarus crane|Peacock|Koel|Myna",0,"The Sarus crane is the tallest flying bird."],
+["U","The state flower of Uttar Pradesh is:","Palash|Lotus|Rose|Marigold",0,"Palash (Flame of the Forest)."],
+["U","Dudhwa National Park is in which district?","Lakhimpur Kheri|Bahraich|Pilibhit|Sonbhadra",0,"Dudhwa National Park is in Lakhimpur Kheri, near the Nepal border."],
+["U","The largest district of UP by area is:","Lakhimpur Kheri|Prayagraj|Sonbhadra|Jhansi",0,"Lakhimpur Kheri is the largest by area."],
+["U","Lucknow gharana is associated with which dance?","Kathak|Bharatanatyam|Odissi|Manipuri",0,"Kathak has Lucknow, Jaipur and Banaras gharanas."],
+["U","Chikankari embroidery is famous in:","Lucknow|Varanasi|Agra|Kanpur",0,"Lucknow is known for Chikankari (ODOP product)."],
+["U","Firozabad is famous for:","Glass bangles|Locks|Carpets|Brassware",0,"Firozabad = glass city. Aligarh = locks; Bhadohi = carpets; Moradabad = brass."],
+["U","Moradabad is known as:","Peetal Nagri (Brass City)|City of Locks|Glass City|Carpet City",0,"Moradabad is famous for brassware."],
+["U","Aligarh is famous for:","Locks|Carpets|Leather|Bangles",0,"Aligarh's lock industry is famous."],
+["U","Bhadohi is famous for:","Carpets|Leather|Glass|Perfume",0,"Bhadohi (Sant Ravidas Nagar) is the carpet city. Kannauj is known for perfume."],
+["U","The One District One Product (ODOP) scheme of UP was launched in:","2018|2016|2020|2015",0,"Launched on UP Diwas, 24 January 2018."],
+["U","Rihand Dam (Govind Ballabh Pant Sagar) is in which district?","Sonbhadra|Mirzapur|Lalitpur|Jhansi",0,"Rihand Dam on the Rihand river, Sonbhadra."],
+["U","Who was the first Chief Minister of Uttar Pradesh?","Govind Ballabh Pant|Sampurnanand|Chandra Bhanu Gupta|Sucheta Kripalani",0,"Govind Ballabh Pant (1950)."],
+["U","Who was the first woman Chief Minister of UP (and India)?","Sucheta Kripalani|Mayawati|Sarojini Naidu|Indira Gandhi",0,"Sucheta Kripalani became CM of UP in 1963."],
+["U","Who was the first Governor of Uttar Pradesh (United Provinces after 1947)?","Sarojini Naidu|Hormasji Peroshaw Mody|K.M. Munshi|Sucheta Kripalani",0,"Sarojini Naidu — the first woman Governor in India."],
+["U","Buddha's Mahaparinirvana took place at:","Kushinagar|Sarnath|Kapilvastu|Shravasti",0,"Kushinagar, Uttar Pradesh."],
+["U","India's National Emblem is adopted from the Lion Capital of:","Sarnath|Sanchi|Kushinagar|Lumbini",0,"The Ashokan Lion Capital at Sarnath; adopted on 26 January 1950."],
+["U","The Chauri Chaura incident (1922) took place in which present district?","Gorakhpur|Deoria|Basti|Azamgarh",0,"Chauri Chaura is in Gorakhpur district."],
+["U","The Kakori train action (1925) took place near:","Lucknow|Kanpur|Shahjahanpur|Meerut",0,"Kakori near Lucknow; led by Ram Prasad Bismil with Ashfaqulla Khan and others."],
+["U","Kalinjar Fort is located in which district?","Banda|Jhansi|Lalitpur|Chitrakoot",0,"Kalinjar Fort is in Banda, Bundelkhand."],
+["U","Which Nawab shifted the capital of Awadh from Faizabad to Lucknow?","Asaf-ud-Daula|Saadat Khan|Shuja-ud-Daula|Wajid Ali Shah",0,"Asaf-ud-Daula in 1775; he also built the Bara Imambara."],
+["U","Gorakhpur city is located on the banks of:","Rapti|Ghaghara|Gomti|Gandak",0,"Gorakhpur lies on the Rapti river."],
+["U","Ayodhya is situated on the banks of:","Saryu|Gomti|Ganga|Yamuna",0,"Ayodhya is on the Saryu (Ghaghara)."],
+["U","Lucknow is situated on the banks of:","Gomti|Ganga|Yamuna|Saryu",0,"Lucknow is on the Gomti river."],
+["U","The Purvanchal Expressway connects Lucknow with:","Ghazipur|Varanasi|Gorakhpur|Prayagraj",0,"It runs from Lucknow to Ghazipur."],
+["U","Uttar Pradesh shares an international border with:","Nepal|Bhutan|Bangladesh|China",0,"UP borders Nepal to the north."],
+["U","How many states share a border with Uttar Pradesh?","8|7|9|10",0,"Uttarakhand, Himachal Pradesh, Haryana, Rajasthan, MP, Chhattisgarh, Jharkhand, Bihar — plus Delhi (UT)."],
+["U","Ramcharitmanas was written by Tulsidas in which language?","Awadhi|Braj|Bhojpuri|Sanskrit",0,"Ramcharitmanas is in Awadhi."],
+["U","The Central Drug Research Institute (CDRI) is located at:","Lucknow|Kanpur|Prayagraj|Noida",0,"CDRI (CSIR lab) is in Lucknow."],
+["U","Rani Lakshmibai led the revolt of 1857 from:","Jhansi|Kanpur|Lucknow|Meerut",0,"Rani Lakshmibai of Jhansi."],
+["U","Who led the revolt of 1857 at Lucknow?","Begum Hazrat Mahal|Nana Saheb|Kunwar Singh|Tatya Tope",0,"Begum Hazrat Mahal at Lucknow; Nana Saheb at Kanpur; Kunwar Singh at Jagdishpur (Bihar)."],
+["U","The Kumbh at Prayagraj is held at the confluence of:","Ganga, Yamuna and Saraswati|Ganga and Gomti|Yamuna and Chambal|Ganga and Ghaghara",0,"Triveni Sangam."],
+["U","Kannauj is famous for:","Perfume (itra)|Glass|Locks|Carpets",0,"Kannauj is called the perfume capital of India."],
+["K","National Sports Day is celebrated on:","29 August|28 February|5 June|21 June",0,"Birth anniversary of hockey legend Major Dhyan Chand."],
+["K","National Science Day (28 February) marks the discovery of:","Raman Effect|Theory of Relativity|Penicillin|Bose statistics",0,"C.V. Raman announced the Raman Effect on 28 February 1928."],
+["K","Who among the following was in the first list of Bharat Ratna awardees (1954)?","C.V. Raman|Mahatma Gandhi|Sardar Patel|Indira Gandhi",0,"1954: C. Rajagopalachari, S. Radhakrishnan and C.V. Raman."],
+["K","The National Song 'Vande Mataram' is taken from:","Anandamath|Gitanjali|Godan|Gora",0,"Written by Bankim Chandra Chattopadhyay in his novel Anandamath."],
+["K","The National Anthem was adopted on:","24 January 1950|26 January 1950|15 August 1947|26 November 1949",0,"Jana Gana Mana (Tagore) was adopted by the Constituent Assembly on 24 January 1950."],
+["K","India's national aquatic animal is:","Ganges river dolphin|Olive ridley turtle|Gharial|Blue whale",0,"Declared in 2009."],
+["K","The first Indian to go into space was:","Rakesh Sharma|Kalpana Chawla|Sunita Williams|Ravish Malhotra",0,"Rakesh Sharma, aboard Soyuz T-11 in 1984."],
+["K","ISRO's headquarters is in:","Bengaluru|Sriharikota|Thiruvananthapuram|Ahmedabad",0,"Bengaluru. Launches happen at Sriharikota."],
+["K","Chandrayaan-3 landed near the Moon's south pole on:","23 August 2023|14 July 2023|22 July 2019|15 August 2023",0,"23 August is now National Space Day in India."],
+["K","Rabindranath Tagore won the Nobel Prize in 1913 for:","Gitanjali|Gora|Chokher Bali|Ghare Baire",0,"Nobel Prize in Literature for Gitanjali — first Asian Nobel laureate."],
+["K","'Wings of Fire' is the autobiography of:","A.P.J. Abdul Kalam|Vikram Sarabhai|Homi Bhabha|C.V. Raman",0,"Dr A.P.J. Abdul Kalam (with Arun Tiwari)."],
+["K","'The Discovery of India' was written by:","Jawaharlal Nehru|Mahatma Gandhi|B.R. Ambedkar|Abul Kalam Azad",0,"Nehru wrote it in Ahmednagar Fort jail (1942–46)."],
+["K","'Godan' was written by:","Premchand|Jaishankar Prasad|Maithili Sharan Gupt|Harivansh Rai Bachchan",0,"Munshi Premchand's last complete novel (1936)."],
+["K","Kuchipudi is a classical dance of:","Andhra Pradesh|Kerala|Tamil Nadu|Odisha",0,"Kuchipudi: Andhra Pradesh. Mohiniyattam: Kerala. Odissi: Odisha."],
+["K","Bihu is the festival of:","Assam|Punjab|Kerala|Gujarat",0,"Bihu is Assam's main festival."],
+["K","World Environment Day is celebrated on:","5 June|22 April|21 June|16 September",0,"5 June. Earth Day: 22 April; Yoga Day: 21 June; Ozone Day: 16 September."],
+["K","International Yoga Day is celebrated on:","21 June|5 June|21 March|1 May",0,"Since 2015, on 21 June."],
+["K","The Thomas Cup is associated with:","Badminton|Tennis|Football|Hockey",0,"Thomas Cup — men's badminton team; India won it in 2022."],
+["K","The Durand Cup is associated with:","Football|Cricket|Hockey|Golf",0,"One of the oldest football tournaments in the world."],
+["K","The Ranji Trophy is associated with:","Cricket|Hockey|Football|Kabaddi",0,"India's domestic first-class cricket championship."],
+["K","Neeraj Chopra won Olympic gold at Tokyo 2020 in:","Javelin throw|Shot put|Discus throw|Long jump",0,"Javelin, with a throw of 87.58 m."],
+["K","The United Nations headquarters is in:","New York|Geneva|Paris|Washington D.C.",0,"New York. The UN came into being on 24 October 1945."],
+["K","The capital of Australia is:","Canberra|Sydney|Melbourne|Perth",0,"Canberra."],
+["K","The currency of Japan is:","Yen|Yuan|Won|Ringgit",0,"Japan: Yen; China: Yuan; South Korea: Won; Malaysia: Ringgit."],
+["K","Who is known as the 'Iron Man of India'?","Sardar Vallabhbhai Patel|Subhas Chandra Bose|Bal Gangadhar Tilak|Lal Bahadur Shastri",0,"Sardar Patel integrated the princely states; National Unity Day is 31 October."],
+["K","Hockey legend Dhyan Chand was born in:","Prayagraj (Allahabad)|Jhansi|Lucknow|Delhi",0,"He was born in Allahabad on 29 August 1905, but grew up in Jhansi."],
+["N","Choose the synonym of 'ABUNDANT':","Plentiful|Scarce|Rare|Little",0,"Abundant = existing in large quantity = plentiful."],
+["N","Choose the antonym of 'ANCIENT':","Modern|Old|Antique|Archaic",0,"Ancient = very old; opposite = modern."],
+["N","Choose the synonym of 'CANDID':","Frank|Secretive|Shy|Clever",0,"Candid = honest and direct = frank."],
+["N","Choose the antonym of 'BENEVOLENT':","Malevolent|Kind|Generous|Gentle",0,"Benevolent = well-meaning; malevolent = wishing harm."],
+["N","The idiom 'a piece of cake' means:","Very easy|Very tasty|A small share|A celebration",0,"Something very easy to do."],
+["N","The idiom 'once in a blue moon' means:","Very rarely|Every month|At night|Never",0,"Something that happens very rarely."],
+["N","The idiom 'spill the beans' means:","Reveal a secret|Waste food|Make a mistake|Start a quarrel",0,"To disclose secret information."],
+["N","The idiom 'bite the bullet' means:","Face a difficult situation bravely|Get injured|Eat quickly|Start a fight",0,"To accept something unpleasant with courage."],
+["N","One word for 'one who knows everything':","Omniscient|Omnipotent|Omnipresent|Optimist",0,"Omniscient = all-knowing; omnipotent = all-powerful; omnipresent = present everywhere."],
+["N","One word for 'life history written by oneself':","Autobiography|Biography|Memoir|Diary",0,"Autobiography; a biography is written by someone else."],
+["N","One word for 'fear of water':","Hydrophobia|Acrophobia|Claustrophobia|Xenophobia",0,"Hydro = water. Acrophobia = heights; claustrophobia = closed spaces; xenophobia = foreigners."],
+["N","Choose the correctly spelt word:","Accommodate|Acommodate|Accomodate|Acomodate",0,"Accommodate: double c, double m."],
+["N","Choose the correctly spelt word:","Necessary|Neccessary|Necesary|Neccesary",0,"Necessary: one c, double s."],
+["N","Choose the synonym of 'OBSOLETE':","Outdated|Modern|Useful|Recent",0,"Obsolete = no longer in use."],
+["N","Choose the antonym of 'TRANSPARENT':","Opaque|Clear|Lucid|Visible",0,"Transparent lets light through; opaque does not."],
+["N","The plural of 'criterion' is:","Criteria|Criterions|Criterias|Criterion",0,"Criterion (singular) → criteria (plural), like phenomenon → phenomena."],
+["N","Fill in the blank: He is good ___ mathematics.","at|in|on|with",0,"'Good at' a subject or skill."],
+["N","Choose the synonym of 'DILIGENT':","Hardworking|Lazy|Careless|Dull",0,"Diligent = showing care and effort."],
+["N","Choose the antonym of 'EXPAND':","Contract|Enlarge|Extend|Spread",0,"Expand = grow larger; contract = become smaller."],
+["N","Fill in the blank: She has been living here ___ 2015.","since|for|from|by",0,"'Since' + point of time; 'for' + period of time."],
+["I","'सूर्य' का पर्यायवाची है:","दिनकर|सुधाकर|निशाकर|राकेश",0,"दिनकर, भानु, रवि, दिवाकर — सूर्य। सुधाकर, निशाकर, राकेश — चंद्रमा।"],
+["I","'आग' का पर्यायवाची है:","अनल|अनिल|नीर|समीर",0,"अनल = आग। अनिल और समीर = हवा; नीर = जल।"],
+["I","'आदान' का विलोम है:","प्रदान|आगमन|आदर|अनादर",0,"आदान (लेना) — प्रदान (देना)।"],
+["I","'उदय' का विलोम है:","अस्त|उत्थान|प्रकाश|आरंभ",0,"उदय — अस्त।"],
+["I","'रामचरितमानस' के रचयिता हैं:","तुलसीदास|सूरदास|कबीर|वाल्मीकि",0,"गोस्वामी तुलसीदास, अवधी भाषा में।"],
+["I","'कामायनी' के रचयिता हैं:","जयशंकर प्रसाद|सुमित्रानंदन पंत|महादेवी वर्मा|निराला",0,"जयशंकर प्रसाद का महाकाव्य (1936)।"],
+["I","'विद्यालय' में कौन-सी संधि है?","दीर्घ संधि|गुण संधि|वृद्धि संधि|यण संधि",0,"विद्या + आलय: आ + आ = आ — दीर्घ संधि।"],
+["I","'नीलकंठ' (शिव) में कौन-सा समास है?","बहुव्रीहि|कर्मधारय|द्विगु|तत्पुरुष",0,"नीला है कंठ जिसका — अर्थात् शिव; अन्य पद प्रधान होने से बहुव्रीहि।"],
+["I","'आँख का तारा' मुहावरे का अर्थ है:","बहुत प्यारा|बहुत चालाक|अंधा|दूर का",0,"आँख का तारा = अत्यंत प्रिय।"],
+["I","'नौ दो ग्यारह होना' का अर्थ है:","भाग जाना|गिनती करना|लाभ होना|झगड़ा करना",0,"नौ दो ग्यारह होना = भाग जाना।"],
+["I","हिंदी दिवस कब मनाया जाता है?","14 सितंबर|10 जनवरी|26 जनवरी|2 अक्टूबर",0,"14 सितंबर 1949 को हिंदी को राजभाषा के रूप में स्वीकार किया गया। विश्व हिंदी दिवस: 10 जनवरी।"],
+["I","'जल' का पर्यायवाची है:","नीर|अनल|पावक|अंबर",0,"नीर, वारि, तोय — जल। अनल, पावक — आग; अंबर — आकाश।"],
+["I","'कमला' किसका पर्यायवाची है?","लक्ष्मी|सरस्वती|पार्वती|गंगा",0,"कमला, रमा, श्री — लक्ष्मी।"],
+["I","'पवन' का पर्यायवाची है:","समीर|सलिल|अनल|जलज",0,"समीर, वायु, अनिल — हवा। सलिल — जल; जलज — कमल।"],
+["I","'गोदान' किस विधा की रचना है?","उपन्यास|कहानी|नाटक|काव्य",0,"गोदान प्रेमचंद का उपन्यास है।"],
+["I","'सज्जन' का विलोम है:","दुर्जन|सुजन|सरल|सबल",0,"सज्जन — दुर्जन।"]
+];
+const RAW2=[
+["C","Who is called the 'Father of the Computer'?","Charles Babbage|Alan Turing|John von Neumann|Bill Gates",0,"Charles Babbage designed the Analytical Engine in the 1830s."],
+["C","The 'brain' of a computer is the:","CPU|Monitor|Keyboard|Hard disk",0,"CPU (Central Processing Unit) processes all instructions."],
+["C","1 byte is equal to:","8 bits|4 bits|16 bits|1024 bits",0,"1 byte = 8 bits; 1 KB = 1024 bytes."],
+["C","1 kilobyte (KB) is equal to:","1024 bytes|1000 bits|1024 bits|8 bytes",0,"In binary terms, 1 KB = 2¹⁰ = 1024 bytes."],
+["C","Which memory is volatile (data is lost when power goes off)?","RAM|ROM|Hard disk|Pen drive",0,"RAM is volatile; ROM, hard disk and pen drives keep data without power."],
+["C","First-generation computers used:","Vacuum tubes|Transistors|Integrated circuits|Microprocessors",0,"1st: vacuum tubes; 2nd: transistors; 3rd: ICs; 4th: microprocessors."],
+["C","Second-generation computers used:","Transistors|Vacuum tubes|Microprocessors|Artificial intelligence",0,"Transistors replaced vacuum tubes in the 2nd generation."],
+["C","Which of these is an input device?","Keyboard|Monitor|Printer|Speaker",0,"Keyboard, mouse, scanner, microphone are input devices; monitor and printer are output devices."],
+["C","Which of these is an output device?","Printer|Scanner|Mouse|Joystick",0,"A printer gives output on paper."],
+["C","Which of these is an operating system?","Linux|MS Word|Google Chrome|Oracle",0,"Linux, Windows, macOS and Android are operating systems."],
+["C","The binary number system uses the digits:","0 and 1|0 to 9|1 and 2|0 to 7",0,"Binary is base 2: only 0 and 1."],
+["C","The decimal number 10 in binary is:","1010|1001|1100|1110",0,"10 = 8 + 2 = 1010₂."],
+["C","Who invented the World Wide Web?","Tim Berners-Lee|Vint Cerf|Charles Babbage|Steve Jobs",0,"Tim Berners-Lee, at CERN, 1989."],
+["C","In MS Excel, the intersection of a row and a column is called a:","Cell|Table|Field|Grid",0,"A cell, named like A1, B2."],
+["C","The default file extension of an MS Word (2007 and later) document is:",".docx|.xlsx|.pptx|.txt",0,".docx Word, .xlsx Excel, .pptx PowerPoint."],
+["C","In MS PowerPoint, which key starts the slide show from the beginning?","F5|F1|F7|F12",0,"F5 starts from the first slide; Shift+F5 from the current slide."],
+["C","A program that translates the whole high-level program at once is a:","Compiler|Interpreter|Assembler|Loader",0,"A compiler translates the whole program; an interpreter goes line by line; an assembler converts assembly language."],
+["C","Fraudulent emails that try to steal passwords are called:","Phishing|Spamming|Hacking|Cookies",0,"Phishing tricks users into giving passwords or bank details."],
+["C","A firewall is used for:","Network security|Cooling the CPU|Data compression|Printing",0,"A firewall filters network traffic to block unauthorised access."],
+["C","The physical parts of a computer are called:","Hardware|Software|Firmware|Freeware",0,"Hardware = physical parts; software = programs."],
+["C","Which of these is NOT a web browser?","MS Excel|Google Chrome|Mozilla Firefox|Microsoft Edge",0,"MS Excel is a spreadsheet program."],
+["C","Software permanently stored in ROM is called:","Firmware|Shareware|Malware|Freeware",0,"Firmware, e.g. BIOS."],
+["C","An e-mail address must contain the symbol:","@|#|&|%",0,"Format: name@domain."],
+["C","Which device connects a computer to the internet over a telephone line?","Modem|Monitor|Plotter|Scanner",0,"A modem (modulator–demodulator) converts digital and analog signals."],
+["A","The G20 Summit 2023 was held in:","New Delhi|Bali|Rio de Janeiro|Tokyo",0,"India hosted the 18th G20 Summit at Bharat Mandapam, New Delhi, in September 2023; the African Union became a permanent member."],
+["A","Aditya-L1, launched by ISRO in September 2023, studies the:","Sun|Moon|Mars|Venus",0,"India's first solar observatory, placed in a halo orbit around Lagrange point L1."],
+["A","The new Parliament building of India was inaugurated on:","28 May 2023|15 August 2023|26 January 2023|2 October 2022",0,"Inaugurated on 28 May 2023."],
+["A","The Nari Shakti Vandan Adhiniyam (2023) provides what reservation for women in Lok Sabha and state assemblies?","One-third (33%)|25%|50%|20%",0,"106th Constitutional Amendment, 2023 — one-third of seats."],
+["A","The Bharatiya Nyaya Sanhita replaced the IPC with effect from:","1 July 2024|1 January 2024|26 January 2024|15 August 2024",0,"BNS, BNSS and BSA replaced IPC, CrPC and Evidence Act from 1 July 2024."],
+["A","The Pran Pratishtha at the Ram Mandir, Ayodhya, took place on:","22 January 2024|26 January 2024|5 August 2020|22 January 2023",0,"22 January 2024. Bhoomi pujan was on 5 August 2020."],
+["A","The Maha Kumbh 2025 was held at:","Prayagraj|Haridwar|Ujjain|Nashik",0,"Prayagraj, from 13 January to 26 February 2025."],
+["A","Which team won the ICC Men's T20 World Cup 2024?","India|South Africa|Australia|England",0,"India beat South Africa in the final at Barbados."],
+["A","Which team won the ICC Champions Trophy 2025?","India|New Zealand|Pakistan|Australia",0,"India beat New Zealand in the final at Dubai, March 2025."],
+["A","Who became the youngest World Chess Champion in December 2024?","D. Gukesh|R. Praggnanandhaa|Arjun Erigaisi|Magnus Carlsen",0,"D. Gukesh defeated Ding Liren at Singapore."],
+["A","Manu Bhaker won how many medals at the Paris Olympics 2024?","2 bronze|1 gold|1 silver|1 bronze",0,"Bronze in 10 m air pistol and bronze in 10 m air pistol mixed team (with Sarabjot Singh)."],
+["A","How many medals did India win at the Paris Olympics 2024?","6|7|5|4",0,"1 silver (Neeraj Chopra) and 5 bronze."],
+["A","Neeraj Chopra's medal at the Paris Olympics 2024 was:","Silver|Gold|Bronze|No medal",0,"Silver in javelin; Pakistan's Arshad Nadeem won gold."],
+["A","The 2028 Summer Olympics will be held in:","Los Angeles|Brisbane|Paris|Tokyo",0,"LA 2028; Brisbane hosts in 2032."],
+["A","Shubhanshu Shukla became the first Indian to visit the ISS through which mission (2025)?","Axiom-4|Gaganyaan-1|Artemis II|Crew-9",0,"Axiom Mission 4, launched in June 2025."],
+["A","Under the Union Budget 2025-26 (new regime), income up to how much is effectively tax-free for salaried individuals (excluding standard deduction)?","₹12 lakh|₹7 lakh|₹10 lakh|₹15 lakh",0,"With the rebate, no tax up to ₹12 lakh; ₹12.75 lakh for salaried with the ₹75,000 standard deduction."],
+["A","According to the UN, which country became the most populous in 2023?","India|China|USA|Indonesia",0,"India overtook China in 2023 (UN estimates)."],
+["A","The Chandrayaan-3 landing site on the Moon was named:","Shiv Shakti Point|Tiranga Point|Vikram Point|Jawahar Point",0,"Shiv Shakti Point; the Chandrayaan-2 impact site is Tiranga Point."],
+["A","Who was elected Speaker of the 18th Lok Sabha in June 2024?","Om Birla|K. Suresh|Sumitra Mahajan|Meira Kumar",0,"Om Birla was elected Speaker for a second time."],
+["A","Operation Sindoor (May 2025) was India's response to the terror attack at:","Pahalgam|Pulwama|Uri|Gurdaspur",0,"Launched after the April 2025 Pahalgam attack, targeting terror infrastructure across the border."],
+["A","Narendra Modi took oath as Prime Minister for the third time on:","9 June 2024|26 May 2024|4 June 2024|15 June 2024",0,"Sworn in on 9 June 2024; results were declared on 4 June."]
+];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=v=>Math.round(v*100)/100;
+const fmt=v=>Number.isInteger(v)?v.toLocaleString('en-IN'):String(r2(v));
+function opts(ans,c,pre='',suf=''){const s=[ans];for(let v of c){v=r2(v);if(s.length<4&&v>0&&!s.includes(v))s.push(v)}let k=1;while(s.length<4){const v=ans+(k%2?1:-1)*Math.ceil(k/2)*Math.max(1,Math.round(ans*.1));if(v>0&&!s.includes(v))s.push(v);k++}return s.map(v=>pre+fmt(v)+suf)}
+function uniq(a,more){const o=[];for(const v of a)if(!o.includes(v))o.push(v);let i=0;while(o.length<4){const v=more(i++);if(!o.includes(v))o.push(v)}return o.slice(0,4)}
+const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const shiftW=(w,k)=>w.split('').map(c=>AL[((AL.indexOf(c)+k)%26+26)%26]).join('');
+const ord=n=>n+(n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th');
+const sf=n=>{for(let i=2;i<n;i++)if(n%i==0)return i;return n};
+
+const GM=[
+()=>{const p=pick([5,10,12.5,15,20,25,30,40,60,75]),y=rnd(2,30)*40,a=p*y/100;return{q:`What is ${p}% of ${y}?`,o:opts(a,[a*2,a/2,a+5]),x:`${p}% of ${y} = ${y} × ${p}/100 = ${fmt(a)}.`}},
+()=>{const P=rnd(5,60)*100,R=rnd(4,12),T=rnd(2,5),si=P*R*T/100;return{q:`Find the simple interest on ₹${fmt(P)} at ${R}% per annum for ${T} years.`,o:opts(si,[si+P,P*R/100,si+P*R/100],'₹'),x:`SI = P × R × T / 100 = ${fmt(P)} × ${R} × ${T} / 100 = ₹${fmt(si)}.`}},
+()=>{const P=rnd(1,25)*400,R=pick([5,10,20]),A=Math.round(P*(1+R/100)**2),ci=A-P,si=2*P*R/100;return{q:`Find the compound interest on ₹${fmt(P)} at ${R}% per annum for 2 years, compounded annually.`,o:opts(ci,[si,A,ci+P*R/100],'₹'),x:`A = P(1 + R/100)² = ${fmt(P)} × ${1+R/100}² = ₹${fmt(A)}. CI = A − P = ₹${fmt(ci)}.\nShortcut: CI (2 yrs) = SI + P×R²/10000 = ${fmt(si)} + ${fmt(P*R*R/10000)} = ${fmt(ci)}.`}},
+()=>{const CP=rnd(2,30)*100,p=pick([5,8,10,12,15,20,25,30]),SP=CP*(100+p)/100;return{q:`An article bought for ₹${fmt(CP)} is sold for ₹${fmt(SP)}. Find the profit percent.`,o:opts(p,[(SP-CP)/SP*100,p+5,p*2],'','%'),x:`Profit = ${fmt(SP)} − ${fmt(CP)} = ₹${fmt(SP-CP)}.\nProfit % = ${fmt(SP-CP)} / ${fmt(CP)} × 100 = ${p}% (profit % is always on CP).`}},
+()=>{const A=rnd(40,90),xs=[];for(let i=0;i<4;i++)xs.push(A+rnd(-8,8));xs.push(5*A-xs.reduce((s,v)=>s+v,0));return{q:`Find the average of ${xs.join(', ')}.`,o:opts(A,[A+1,A-2,A+3]),x:`Sum = ${5*A}. Average = ${5*A} / 5 = ${A}.`}},
+()=>{const v=rnd(1,8)*18,m=v*5/18;return{q:`Convert ${v} km/h into m/s.`,o:opts(m,[v*18/5,m+5,m*2],'',' m/s'),x:`km/h → m/s: multiply by 5/18. ${v} × 5/18 = ${m} m/s.`}},
+()=>{const s=rnd(2,6)*18,ms=s*5/18,t=rnd(6,30),L=ms*t;return{q:`A train ${L} m long is running at ${s} km/h. In how many seconds will it cross a pole?`,o:opts(t,[t+2,t+5,Math.round(L/s)],'',' s'),x:`Speed = ${s} × 5/18 = ${ms} m/s.\nTime = Length / Speed = ${L} / ${ms} = ${t} s.`}},
+()=>{const h=rnd(2,12),[m,n]=pick([[2,3],[3,4],[3,5],[4,5],[5,7],[2,7],[3,7],[4,7],[5,6],[5,8]]),a=h*m,b=h*n,l=h*m*n;return rnd(0,1)?{q:`Find the LCM of ${a} and ${b}.`,o:opts(l,[a*b,h,l*2]),x:`${a} = ${h} × ${m}, ${b} = ${h} × ${n}. HCF = ${h}.\nLCM = (${a} × ${b}) / HCF = ${a*b} / ${h} = ${l}.`}:{q:`Find the HCF of ${a} and ${b}.`,o:opts(h,[l,h*2,h+1]),x:`${a} = ${h} × ${m}, ${b} = ${h} × ${n}. ${m} and ${n} have no common factor, so HCF = ${h}.`}},
+()=>{const a=rnd(1,6),b=a+rnd(1,4),k=rnd(5,60)*10,T=k*(a+b);return{q:`₹${fmt(T)} is divided between A and B in the ratio ${a} : ${b}. What is A's share?`,o:opts(a*k,[b*k,T/2,a*k+k],'₹'),x:`Total parts = ${a} + ${b} = ${a+b}. One part = ${fmt(T)} / ${a+b} = ${fmt(k)}.\nA's share = ${a} × ${fmt(k)} = ₹${fmt(a*k)}.`}},
+()=>{const n=rnd(11,69),q=n*n;return{q:`What is the square root of ${q}?`,o:opts(n,[n+1,n-1,n+10]),x:`${n} × ${n} = ${q}, so √${q} = ${n}.`}},
+()=>{const p=pick([10,20,25,30,40,50]),l=p*p/100;return{q:`The price of an item is first increased by ${p}% and then decreased by ${p}%. What is the net change?`,o:[`${fmt(l)}% decrease`,'No change',`${fmt(l)}% increase`,`${fmt(l*2)}% decrease`],x:`Net change = a + b + ab/100 = ${p} − ${p} − (${p}×${p})/100 = −${fmt(l)}%, i.e. a ${fmt(l)}% decrease.`}},
+()=>{const a=rnd(2,6)*5,b=a*pick([2,3]),t=a*b/(a+b);return Number.isInteger(t)?{q:`A can finish a work in ${a} days and B in ${b} days. Working together, in how many days will they finish it?`,o:opts(t,[(a+b)/2,b-a,t+2],'',' days'),x:`One day's work: 1/${a} + 1/${b} = ${a+b}/${a*b}.\nDays = ${a*b} / ${a+b} = ${t} days.`}:GM[0]()}
+];
+const GR=[
+()=>{const a=rnd(2,30),d=rnd(3,12),s=[0,1,2,3,4].map(i=>a+i*d),n=a+5*d;return{q:`Find the next term: ${s.join(', ')}, ?`,o:opts(n,[n+d,n-1,n+2]),x:`Each term increases by ${d}: ${s[4]} + ${d} = ${n}.`}},
+()=>{const b=rnd(2,9),s=[0,1,2,3,4].map(i=>(b+i)**2),n=(b+5)**2;return{q:`Find the next term: ${s.join(', ')}, ?`,o:opts(n,[n+1,n-(b+5),n+2*(b+5)]),x:`These are squares: ${b}², ${b+1}², ${b+2}², ${b+3}², ${b+4}². Next = ${b+5}² = ${n}.`}},
+()=>{const s=[rnd(1,6)];for(let i=0;i<4;i++)s.push(s[i]*2+1);const n=s[4]*2+1;return{q:`Find the next term: ${s.join(', ')}, ?`,o:opts(n,[n+2,s[4]*2+3,n+4]),x:`Rule: × 2 + 1. ${s[4]} × 2 + 1 = ${n}.`}},
+()=>{const W=['CAT','DOG','PEN','BOOK','LAMP','MILK','ROSE','TREE','FISH','BIRD','DESK','GOLD','CUP','SUN'],[w1,w2]=shuf(W),k=pick([1,2,3,-1,-2]),c1=shiftW(w1,k),ans=shiftW(w2,k);return{q:`In a certain code, ${w1} is written as ${c1}. How is ${w2} written in that code?`,o:uniq([ans,shiftW(w2,-k),shiftW(w2,k+(k>0?1:-1)),ans.split('').reverse().join('')],i=>shiftW(w2,k+4+i)),x:`Each letter moves ${Math.abs(k)} place${Math.abs(k)>1?'s':''} ${k>0?'forward':'backward'} (${w1[0]} → ${c1[0]}).\nSo ${w2} → ${ans}.`}},
+()=>{const n=rnd(3,13),fr=rnd(0,1),pos=fr?27-n:n,ans=AL[pos-1];return{q:`Which is the ${ord(n)} letter from the ${fr?'right':'left'} end of the English alphabet?`,o:uniq([ans,AL[pos],AL[pos-2],AL[fr?n-1:26-n]],i=>AL[(pos+2+i)%26]),x:`${fr?`Position from left = 27 − ${n} = ${pos}. `:''}The ${ord(pos)} letter is ${ans}.\nTip: EJOTY = 5, 10, 15, 20, 25.`}},
+()=>{const P=[13,17,19,23,29,31,37,41,43,47,53,59,61,67,71],C=[21,27,33,39,49,51,57,63,69,77,81,87,91],pr=shuf(P).slice(0,3),c=pick(C);return{q:`Find the odd one out: ${shuf([...pr,c]).join(', ')}`,o:[c,...pr].map(String),x:`${pr.join(', ')} are prime numbers. ${c} is not prime (${c} = ${sf(c)} × ${c/sf(c)}).`}},
+()=>{const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]),d=pick(['North','South','East','West']);return{q:`A man walks ${a} km towards ${d}, then turns right and walks ${b} km. How far is he from the starting point?`,o:opts(c,[a+b,b-a,c+1],'',' km'),x:`The two paths are at right angles, so distance = √(${a}² + ${b}²) = √${a*a+b*b} = ${c} km.`}},
+()=>{const h=rnd(1,11),m=pick([0,20,30,40]),raw=Math.abs(30*h-5.5*m),ang=Math.min(raw,360-raw);return{q:`What is the angle between the hour and minute hands of a clock at ${h}:${String(m).padStart(2,'0')}?`,o:opts(ang,[Math.abs(30*h-6*m)%180||15,ang+15,ang+5],'','°'),x:`Angle = |30H − 5.5M| = |30×${h} − 5.5×${m}| = ${fmt(raw)}°${raw>180?`. That is more than 180°, so take 360 − ${fmt(raw)} = ${fmt(ang)}°`:''}.`}}
+];
+
+
+// ---------- fact-table generators (unlimited combinations) ----------
+const T=s=>s.split(';').map(r=>r.split('|'));
+function tg(rows,fq,rq,xf){return()=>{const r=pick(rows),rev=rq&&rnd(0,1),ai=rev?0:1,o=[r[ai]];
+  for(const x of shuf(rows)){if(o.length>=4)break;if(x[1]!==r[1]&&!o.includes(x[ai]))o.push(x[ai])}
+  return{q:rev?rq(r[1],r):fq(r[0],r),o,a:0,x:xf?xf(r):`${r[0]} — ${r[1]}.`}}}
+const EVT=T("Battle of Plassey|1757;Battle of Buxar|1764;First Battle of Panipat|1526;Second Battle of Panipat|1556;Third Battle of Panipat|1761;Battle of Haldighati|1576;Second Battle of Tarain|1192;Founding of the Indian National Congress|1885;Partition of Bengal|1905;Founding of the Muslim League|1906;Surat Split of Congress|1907;Lucknow Pact|1916;Champaran Satyagraha|1917;Jallianwala Bagh massacre|1919;Launch of Non-Cooperation Movement|1920;Chauri Chaura incident|1922;Kakori train action|1925;Simon Commission's arrival in India|1928;Dandi March|1930;Gandhi–Irwin Pact|1931;Poona Pact|1932;Government of India Act|1935;Quit India Movement|1942;Cabinet Mission|1946;Regulating Act|1773;Permanent Settlement of Bengal|1793;Revolt at Meerut|1857;Formation of Arya Samaj|1875");
+const ORG=T("Arya Samaj|Dayanand Saraswati;Brahmo Samaj|Raja Ram Mohan Roy;Ramakrishna Mission|Swami Vivekananda;Servants of India Society|Gopal Krishna Gokhale;Satyashodhak Samaj|Jyotiba Phule;Ghadar Party|Lala Har Dayal;Forward Bloc|Subhas Chandra Bose;Swaraj Party|C.R. Das and Motilal Nehru;Aligarh Movement|Syed Ahmad Khan;Prarthana Samaj|Atmaram Pandurang;Indian Home Rule League|Annie Besant;Khudai Khidmatgar|Khan Abdul Ghaffar Khan;Independent Labour Party|B.R. Ambedkar;Indian National Congress|A.O. Hume");
+const ART=T("Article 14|Equality before law;Article 15|Prohibition of discrimination on grounds of religion, race, caste, sex or place of birth;Article 16|Equality of opportunity in public employment;Article 17|Abolition of untouchability;Article 18|Abolition of titles;Article 19|Freedom of speech and expression and other freedoms;Article 21|Protection of life and personal liberty;Article 21A|Right to education;Article 22|Protection against arrest and detention;Article 23|Prohibition of human trafficking and forced labour;Article 24|Prohibition of child labour in factories;Article 25|Freedom of religion;Article 30|Right of minorities to establish educational institutions;Article 32|Right to constitutional remedies;Article 40|Organisation of village panchayats;Article 44|Uniform Civil Code;Article 48A|Protection of environment, forests and wildlife;Article 50|Separation of judiciary from executive;Article 51A|Fundamental Duties;Article 52|The President of India;Article 61|Impeachment of the President;Article 72|Pardoning power of the President;Article 76|Attorney General of India;Article 110|Definition of Money Bill;Article 112|Annual Financial Statement (Budget);Article 123|Ordinance-making power of the President;Article 124|Establishment of the Supreme Court;Article 143|Advisory jurisdiction of the Supreme Court;Article 148|Comptroller and Auditor General;Article 213|Ordinance-making power of the Governor;Article 226|Power of High Courts to issue writs;Article 280|Finance Commission;Article 300A|Right to property (legal right);Article 312|All India Services;Article 324|Election Commission;Article 343|Official language of the Union (Hindi in Devanagari);Article 352|National Emergency;Article 356|President's Rule in states;Article 360|Financial Emergency;Article 368|Amendment of the Constitution");
+const CAP=T("Afghanistan|Kabul;Bangladesh|Dhaka;Bhutan|Thimphu;Nepal|Kathmandu;Myanmar|Naypyidaw;Pakistan|Islamabad;Maldives|Malé;China|Beijing;Japan|Tokyo;Russia|Moscow;USA|Washington, D.C.;Canada|Ottawa;Australia|Canberra;Brazil|Brasília;Argentina|Buenos Aires;Egypt|Cairo;Kenya|Nairobi;Nigeria|Abuja;France|Paris;Germany|Berlin;Italy|Rome;Spain|Madrid;United Kingdom|London;Turkey|Ankara;Iran|Tehran;Iraq|Baghdad;Saudi Arabia|Riyadh;UAE|Abu Dhabi;Thailand|Bangkok;Vietnam|Hanoi;Malaysia|Kuala Lumpur;Philippines|Manila;South Korea|Seoul;North Korea|Pyongyang;Mexico|Mexico City;New Zealand|Wellington;Ukraine|Kyiv;Poland|Warsaw;Sweden|Stockholm;Norway|Oslo;Switzerland|Bern;Kazakhstan|Astana");
+const SCAP=T("Arunachal Pradesh|Itanagar;Assam|Dispur;Bihar|Patna;Chhattisgarh|Raipur;Goa|Panaji;Gujarat|Gandhinagar;Haryana|Chandigarh;Himachal Pradesh|Shimla;Jharkhand|Ranchi;Karnataka|Bengaluru;Kerala|Thiruvananthapuram;Madhya Pradesh|Bhopal;Maharashtra|Mumbai;Manipur|Imphal;Meghalaya|Shillong;Mizoram|Aizawl;Nagaland|Kohima;Odisha|Bhubaneswar;Punjab|Chandigarh;Rajasthan|Jaipur;Sikkim|Gangtok;Tamil Nadu|Chennai;Telangana|Hyderabad;Tripura|Agartala;Uttar Pradesh|Lucknow;Uttarakhand|Dehradun;West Bengal|Kolkata");
+const DAM=T("Hirakud Dam|Mahanadi;Bhakra Dam|Sutlej;Tehri Dam|Bhagirathi;Sardar Sarovar Dam|Narmada;Nagarjuna Sagar Dam|Krishna;Mettur Dam|Kaveri;Idukki Dam|Periyar;Farakka Barrage|Ganga;Salal Project|Chenab;Ranjit Sagar Dam|Ravi;Pong Dam|Beas;Matatila Dam|Betwa;Rihand Dam|Rihand");
+const NP=T("Kaziranga National Park|Assam;Jim Corbett National Park|Uttarakhand;Gir National Park|Gujarat;Kanha National Park|Madhya Pradesh;Bandhavgarh National Park|Madhya Pradesh;Ranthambore National Park|Rajasthan;Sundarbans National Park|West Bengal;Periyar National Park|Kerala;Bandipur National Park|Karnataka;Dudhwa National Park|Uttar Pradesh;Keoladeo National Park|Rajasthan;Hemis National Park|Ladakh;Great Himalayan National Park|Himachal Pradesh;Valley of Flowers National Park|Uttarakhand;Silent Valley National Park|Kerala;Manas National Park|Assam;Simlipal National Park|Odisha;Tadoba National Park|Maharashtra");
+const HQ=T("Reserve Bank of India|Mumbai;SEBI|Mumbai;SIDBI|Lucknow;IRDAI|Hyderabad;World Bank|Washington, D.C.;WTO|Geneva;Asian Development Bank|Manila;AIIB|Beijing;New Development Bank (BRICS)|Shanghai;UNESCO|Paris;UNICEF|New York;FAO|Rome;OPEC|Vienna");
+const EST=T("Reserve Bank of India|1935;State Bank of India|1955;LIC|1956;Regional Rural Banks|1975;NABARD|1982;EXIM Bank|1982;SEBI (statutory status)|1992;SIDBI|1990;Planning Commission|1950;NITI Aayog|2015;GST rollout|2017;IDBI|1964");
+const SYM=T("Gold|Au;Silver|Ag;Iron|Fe;Copper|Cu;Lead|Pb;Sodium|Na;Potassium|K;Tin|Sn;Mercury|Hg;Tungsten|W;Calcium|Ca;Zinc|Zn;Magnesium|Mg;Aluminium|Al;Chlorine|Cl;Sulphur|S;Phosphorus|P;Uranium|U;Antimony|Sb;Nickel|Ni;Silicon|Si;Helium|He;Nitrogen|N;Carbon|C");
+const UNIT=T("Force|Newton;Energy|Joule;Power|Watt;Pressure|Pascal;Frequency|Hertz;Electric charge|Coulomb;Electric current|Ampere;Potential difference|Volt;Resistance|Ohm;Temperature|Kelvin;Luminous intensity|Candela;Amount of substance|Mole;Magnetic flux|Weber;Capacitance|Farad;Inductance|Henry");
+const INS=T("Barometer|Atmospheric pressure;Hygrometer|Humidity;Anemometer|Wind speed;Seismograph|Earthquake waves;Ammeter|Electric current;Voltmeter|Potential difference;Lactometer|Purity of milk;Hydrometer|Density of liquids;Odometer|Distance travelled by a vehicle;Sphygmomanometer|Blood pressure;Altimeter|Altitude;Pyrometer|Very high temperature;Galvanometer|Small electric currents;Rain gauge|Rainfall");
+const DEF=T("Vitamin A|Night blindness;Vitamin B1|Beriberi;Vitamin C|Scurvy;Vitamin D|Rickets;Vitamin K|Delayed blood clotting;Vitamin B12|Pernicious anaemia;Iron|Anaemia;Iodine|Goitre;Protein|Kwashiorkor");
+const BOOK=T("Godan|Premchand;Gitanjali|Rabindranath Tagore;The Discovery of India|Jawaharlal Nehru;Wings of Fire|A.P.J. Abdul Kalam;Anandamath|Bankim Chandra Chattopadhyay;My Experiments with Truth|Mahatma Gandhi;India Wins Freedom|Maulana Abul Kalam Azad;Arthashastra|Kautilya;Abhijnanashakuntalam|Kalidasa;Harshacharita|Banabhatta;Rajatarangini|Kalhana;Akbarnama|Abul Fazl;Prithviraj Raso|Chand Bardai;Ramcharitmanas|Tulsidas;Kamayani|Jaishankar Prasad;Malgudi Days|R.K. Narayan;The God of Small Things|Arundhati Roy;The White Tiger|Aravind Adiga;Midnight's Children|Salman Rushdie;Train to Pakistan|Khushwant Singh;Gita Rahasya|Bal Gangadhar Tilak;Annihilation of Caste|B.R. Ambedkar;Poverty and Un-British Rule in India|Dadabhai Naoroji;Unhappy India|Lala Lajpat Rai");
+const DANCE=T("Kathak|Uttar Pradesh;Bharatanatyam|Tamil Nadu;Kathakali|Kerala;Kuchipudi|Andhra Pradesh;Odissi|Odisha;Manipuri|Manipur;Sattriya|Assam;Garba|Gujarat;Bhangra|Punjab;Ghoomar|Rajasthan;Lavani|Maharashtra;Yakshagana|Karnataka");
+const DAY=T("National Youth Day|12 January;National Voters' Day|25 January;Martyrs' Day (Gandhi's death anniversary)|30 January;National Science Day|28 February;International Women's Day|8 March;World Water Day|22 March;World Health Day|7 April;Earth Day|22 April;International Labour Day|1 May;World Environment Day|5 June;International Yoga Day|21 June;National Doctors' Day|1 July;World Population Day|11 July;National Sports Day|29 August;Teachers' Day|5 September;International Literacy Day|8 September;Hindi Diwas|14 September;Gandhi Jayanti|2 October;National Unity Day|31 October;Children's Day|14 November;Constitution Day|26 November;World AIDS Day|1 December;Human Rights Day|10 December;National Mathematics Day|22 December");
+const CUP=T("Thomas Cup|Badminton;Davis Cup|Tennis;Ranji Trophy|Cricket;Durand Cup|Football;Ryder Cup|Golf;Stanley Cup|Ice hockey;Beighton Cup|Hockey");
+const CUR=T("Japan|Yen;China|Renminbi (Yuan);United Kingdom|Pound sterling;Russia|Rouble;Bangladesh|Taka;Bhutan|Ngultrum;Myanmar|Kyat;Thailand|Baht;South Korea|Won;Saudi Arabia|Riyal;UAE|Dirham;Malaysia|Ringgit;Indonesia|Rupiah;Brazil|Real;South Africa|Rand;Afghanistan|Afghani;Maldives|Rufiyaa;Vietnam|Dong;Turkey|Lira;USA|US Dollar");
+const UPP=T("Firozabad|Glass bangles;Moradabad|Brassware;Aligarh|Locks;Bhadohi|Carpets;Kannauj|Perfume (itra);Lucknow|Chikankari embroidery;Varanasi|Banarasi silk sarees;Kanpur|Leather goods;Meerut|Sports goods;Saharanpur|Wood carving;Agra|Petha (sweet);Mathura|Peda (sweet);Khurja|Ceramic pottery;Gorakhpur|Terracotta;Nizamabad (Azamgarh)|Black pottery");
+const UPR=T("Lucknow|Gomti;Ayodhya|Saryu;Gorakhpur|Rapti;Varanasi|Ganga;Kanpur|Ganga;Agra|Yamuna;Mathura|Yamuna;Jaunpur|Gomti;Bareilly|Ramganga;Mirzapur|Ganga;Etawah|Yamuna");
+const UPD=T("Kalinjar Fort|Banda;Chunar Fort|Mirzapur;Dudhwa National Park|Lakhimpur Kheri;Sarnath|Varanasi;Fatehpur Sikri|Agra;Dewa Sharif|Barabanki;Chauri Chaura|Gorakhpur;Kakori|Lucknow;Rihand Dam|Sonbhadra;Matatila Dam|Lalitpur;Deogarh (Gupta-era Dashavatara temple)|Lalitpur;Naimisharanya|Sitapur");
+const ABB=T("CPU|Central Processing Unit;ALU|Arithmetic Logic Unit;RAM|Random Access Memory;ROM|Read Only Memory;USB|Universal Serial Bus;URL|Uniform Resource Locator;HTTP|HyperText Transfer Protocol;HTML|HyperText Markup Language;WWW|World Wide Web;LAN|Local Area Network;WAN|Wide Area Network;MAN|Metropolitan Area Network;PDF|Portable Document Format;GUI|Graphical User Interface;BIOS|Basic Input Output System;IP|Internet Protocol;ISP|Internet Service Provider;DNS|Domain Name System;FTP|File Transfer Protocol;SMTP|Simple Mail Transfer Protocol;GPS|Global Positioning System;OCR|Optical Character Recognition;MICR|Magnetic Ink Character Recognition;OMR|Optical Mark Recognition;SSD|Solid State Drive;HDD|Hard Disk Drive;LED|Light Emitting Diode;LCD|Liquid Crystal Display;DBMS|Database Management System;SQL|Structured Query Language;IoT|Internet of Things;VPN|Virtual Private Network;UPS|Uninterruptible Power Supply;PROM|Programmable Read Only Memory;DVD|Digital Versatile Disc");
+const KEY=T("Ctrl + C|Copy;Ctrl + X|Cut;Ctrl + V|Paste;Ctrl + Z|Undo;Ctrl + Y|Redo;Ctrl + A|Select all;Ctrl + S|Save;Ctrl + P|Print;Ctrl + F|Find;Ctrl + B|Bold;Ctrl + I|Italic;Ctrl + U|Underline;Ctrl + N|New document;Ctrl + O|Open a file;Alt + F4|Close the active window");
+const SYN=T("Abundant|Plentiful;Candid|Frank;Diligent|Hardworking;Obsolete|Outdated;Brief|Short;Courage|Bravery;Famous|Renowned;Huge|Enormous;Happy|Joyful;Begin|Commence;Fragile|Delicate;Hostile|Unfriendly;Vacant|Empty;Mitigate|Lessen;Prudent|Wise;Ponder|Think;Rigid|Stiff;Vigilant|Watchful;Lethargic|Sluggish;Affluent|Wealthy;Ambiguous|Unclear;Meticulous|Careful;Abandon|Forsake;Accurate|Correct;Assist|Help;Authentic|Genuine;Conceal|Hide;Endeavour|Attempt;Inquire|Ask;Purchase|Buy;Reside|Live;Scarce|Rare;Hazard|Danger");
+const ANT=T("Ancient|Modern;Expand|Contract;Transparent|Opaque;Benevolent|Malevolent;Victory|Defeat;Generous|Stingy;Optimist|Pessimist;Accept|Reject;Arrival|Departure;Artificial|Natural;Ascend|Descend;Bold|Timid;Cheap|Expensive;Increase|Decrease;Major|Minor;Maximum|Minimum;Rigid|Flexible;Rough|Smooth;Scarcity|Abundance;Superior|Inferior;Temporary|Permanent;Visible|Invisible;Wisdom|Folly;Include|Exclude;Import|Export;Guilty|Innocent;Shallow|Deep;Fertile|Barren;Praise|Criticise");
+const OWS=T("One who knows everything|Omniscient;One who is all-powerful|Omnipotent;One who is present everywhere|Omnipresent;One who cannot read or write|Illiterate;Life history written by oneself|Autobiography;Life history written by someone else|Biography;One who speaks two languages|Bilingual;One who travels on foot|Pedestrian;One who loves mankind|Philanthropist;One who hates mankind|Misanthrope;One who does not believe in God|Atheist;A doctor who treats animals|Veterinarian;A person whose name is not known|Anonymous;Incapable of making mistakes|Infallible;Unable to pay one's debts|Insolvent;Rule by a king or queen|Monarchy;Government by the people|Democracy;A period of two weeks|Fortnight;Hundredth anniversary|Centenary;An animal that eats only plants|Herbivore;Fit to be eaten|Edible;That which cannot be avoided|Inevitable;That which can be heard|Audible");
+const PRY=T("सूर्य|दिनकर;चंद्रमा|सुधाकर;आग|अनल;हवा|समीर;जल|नीर;आकाश|अंबर;पृथ्वी|धरा;कमल|जलज;लक्ष्मी|कमला;पर्वत|गिरि;नदी|सरिता;घर|गृह;बादल|जलद;समुद्र|सागर;हाथी|गज;घोड़ा|अश्व;शेर|सिंह;पेड़|तरु;फूल|सुमन;रात|निशा;दिन|दिवस;स्त्री|नारी;राजा|नृप;आँख|नयन;सोना|कनक;बिजली|दामिनी;शिव|महेश;विष्णु|नारायण;इंद्र|सुरेश;पुत्र|सुत;मित्र|सखा");
+const VIL=T("आदान|प्रदान;उदय|अस्त;सज्जन|दुर्जन;आशा|निराशा;आय|व्यय;उन्नति|अवनति;अमृत|विष;आस्तिक|नास्तिक;कृतज्ञ|कृतघ्न;गुण|दोष;जीवन|मृत्यु;ज्ञान|अज्ञान;धनी|निर्धन;पाप|पुण्य;प्राचीन|नवीन;मान|अपमान;मित्र|शत्रु;यश|अपयश;लाभ|हानि;स्वदेश|विदेश;सुख|दुःख;सत्य|असत्य;स्वर्ग|नरक;हर्ष|विषाद;आरंभ|अंत;उत्तीर्ण|अनुत्तीर्ण;कठोर|कोमल;शीत|उष्ण;अनुराग|विराग");
+
+const GEN={
+"Maths":GM,"Reasoning":GR,
+"History":[tg(EVT,k=>`In which year did the ${k} take place?`,v=>`Which of these took place in ${v}?`,r=>`${r[0]}: ${r[1]}.`),tg(ORG,k=>`Who founded the ${k}?`,v=>`Which organisation was founded by ${v}?`,r=>`${r[0]} was founded by ${r[1]}.`)],
+"Polity":[tg(ART,k=>`${k} of the Indian Constitution deals with:`,v=>`Which Article deals with '${v}'?`,r=>`${r[0]}: ${r[1]}.`)],
+"Geography":[tg(CAP,k=>`What is the capital of ${k}?`,v=>`${v} is the capital of:`,r=>`${r[1]} is the capital of ${r[0]}.`),tg(SCAP,k=>`What is the capital of ${k}?`,null,r=>`${r[1]} is the capital of ${r[0]}.`),tg(DAM,k=>`The ${k} is on which river?`,null,r=>`${r[0]} is built on the ${r[1]}.`),tg(NP,k=>`${k} is located in:`,null,r=>`${r[0]} is in ${r[1]}.`)],
+"Economy":[tg(HQ,k=>`Where is the headquarters of ${k}?`,null,r=>`${r[0]} is headquartered in ${r[1]}.`),tg(EST,k=>`${k} was established / came in:`,null,r=>`${r[0]}: ${r[1]}.`)],
+"Science":[tg(SYM,k=>`What is the chemical symbol of ${k}?`,v=>`'${v}' is the chemical symbol of:`,r=>`${r[0]} = ${r[1]}.`),tg(UNIT,k=>`What is the SI unit of ${k.toLowerCase()}?`,v=>`The ${v.toLowerCase()} is the SI unit of:`,r=>`SI unit of ${r[0].toLowerCase()} = ${r[1].toLowerCase()}.`),tg(INS,k=>`A ${k.toLowerCase()} is used to measure:`,v=>`Which instrument measures ${v.toLowerCase()}?`,r=>`${r[0]} → ${r[1].toLowerCase()}.`),tg(DEF,k=>`Deficiency of ${k} causes:`,v=>`${v} is caused by deficiency of:`,r=>`${r[0]} deficiency → ${r[1]}.`)],
+"General GK":[tg(BOOK,k=>`Who wrote '${k}'?`,null,r=>`'${r[0]}' was written by ${r[1]}.`),tg(DANCE,k=>`${k} is a dance form of:`,null,r=>`${r[0]} — ${r[1]}.`),tg(DAY,k=>`When is ${k} observed?`,v=>`Which day is observed on ${v}?`,r=>`${r[0]}: ${r[1]}.`),tg(CUP,k=>`The ${k} is associated with which sport?`,null,r=>`${r[0]} — ${r[1]}.`),tg(CUR,k=>`What is the currency of ${k}?`,v=>`${v} is the currency of:`,r=>`${r[0]}: ${r[1]}.`)],
+"UP GK":[tg(UPP,k=>`${k} (UP) is famous for:`,v=>`Which UP city is famous for ${v.toLowerCase()}?`,r=>`${r[0]} is known for ${r[1].toLowerCase()}.`),tg(UPR,k=>`${k} is situated on the banks of which river?`,null,r=>`${r[0]} lies on the ${r[1]}.`),tg(UPD,k=>`${k} is in which district of Uttar Pradesh?`,null,r=>`${r[0]} is in ${r[1]} district.`)],
+"Computer":[tg(ABB,k=>`What is the full form of ${k}?`,v=>`'${v}' is abbreviated as:`,r=>`${r[0]} = ${r[1]}.`),tg(KEY,k=>`In most Windows programs, the shortcut ${k} is used to:`,v=>`Which shortcut is used to ${v.toLowerCase()}?`,r=>`${r[0]} → ${r[1]}.`)],
+"English":[tg(SYN,k=>`Choose the synonym of '${k.toUpperCase()}':`,null,r=>`${r[0]} = ${r[1]} (same meaning).`),tg(ANT,k=>`Choose the antonym of '${k.toUpperCase()}':`,null,r=>`${r[0]} ↔ ${r[1]} (opposite meaning).`),tg(OWS,k=>`One word for: '${k}'`,null,r=>`${r[0]} = ${r[1]}.`)],
+"हिंदी":[tg(PRY,k=>`'${k}' का पर्यायवाची शब्द है:`,null,r=>`${r[0]} का पर्यायवाची — ${r[1]}।`),tg(VIL,k=>`'${k}' का विलोम शब्द है:`,null,r=>`${r[0]} ↔ ${r[1]}।`)]
+};
+
+// ---------- exams ----------
+const ALLG=["History","Polity","Geography","Economy","Science","Current Affairs","General GK"];
+const EX=[
+["UPSC","upsc-cse","UPSC Civil Services (IAS/IPS) Prelims",2,0.66,ALLG],
+["UPSC","upsc-cds","UPSC CDS",1,0.33,["English","General GK","History","Geography","Science","Maths"]],
+["UPSC","nda","UPSC NDA / NA",1,0.33,["Maths","English","General GK","Science","History","Geography","Current Affairs"]],
+["UPSC","upsc-capf","UPSC CAPF (AC)",1,0.33,ALLG],
+["SSC","ssc-cgl","SSC CGL",2,0.5,["Maths","Reasoning","English","General GK","History","Polity","Geography","Economy","Science","Current Affairs","Computer"]],
+["SSC","ssc-chsl","SSC CHSL",2,0.5,["Maths","Reasoning","English","General GK","History","Polity","Geography","Science","Current Affairs"]],
+["SSC","ssc-mts","SSC MTS / Havaldar",3,1,["Maths","Reasoning","English","General GK","Science","Current Affairs"]],
+["SSC","ssc-gd","SSC GD Constable",2,0.25,["Maths","Reasoning","English","हिंदी","General GK","Current Affairs"]],
+["SSC","ssc-cpo","SSC CPO (Delhi Police SI / CAPF)",1,0.25,["Maths","Reasoning","English","General GK","Current Affairs","History","Polity"]],
+["SSC","ssc-steno","SSC Stenographer",1,0.25,["Reasoning","English","General GK","Current Affairs"]],
+["Railway","rrb-ntpc","RRB NTPC",1,0.33,["Maths","Reasoning","General GK","Current Affairs","Science","Computer"]],
+["Railway","rrb-groupd","RRB Group D",1,0.33,["Maths","Reasoning","Science","General GK","Current Affairs"]],
+["Railway","rrb-alp","RRB ALP / Technician",1,0.33,["Maths","Reasoning","Science","General GK","Current Affairs"]],
+["Railway","rrb-je","RRB JE",1,0.33,["Maths","Reasoning","Science","General GK","Computer"]],
+["UP State","uppsc-pcs","UPPSC PCS (Prelims GS)",1,0.33,["History","Polity","Geography","Economy","Science","UP GK","Current Affairs","General GK"]],
+["UP State","uppsc-roaro","UPPSC RO / ARO",1,0.33,["History","Polity","Geography","Economy","Science","UP GK","Current Affairs","हिंदी"]],
+["UP State","upsssc-pet","UPSSSC PET",1,0.25,["हिंदी","English","Maths","Reasoning","History","Polity","Geography","Economy","Science","Current Affairs","UP GK"]],
+["UP State","upsssc-lekhpal","UPSSSC Lekhpal",1,0.25,["हिंदी","Maths","General GK","UP GK","Current Affairs","Computer"]],
+["UP State","upsssc-vdo","UPSSSC VDO (Gram Vikas Adhikari)",1,0.25,["हिंदी","Maths","Reasoning","General GK","UP GK","Current Affairs","Computer"]],
+["UP State","upsssc-ja","UPSSSC Junior Assistant",1,0.25,["हिंदी","Maths","Reasoning","General GK","UP GK","Computer"]],
+["Police","up-police","UP Police Constable",2,0.5,["General GK","UP GK","हिंदी","Maths","Reasoning","Current Affairs","Computer"]],
+["Police","up-si","UP Police SI / ASI",2,0.5,["हिंदी","Polity","History","Geography","UP GK","Maths","Reasoning","Current Affairs"]],
+["Police","bihar-police","Bihar Police Constable",1,0,["हिंदी","Maths","Reasoning","General GK","Science","History","Geography","Current Affairs"]],
+["Police","agniveer","Army / Airforce Agniveer",2,0.5,["Maths","Science","English","General GK","Reasoning","Current Affairs"]],
+["Teaching","ctet","CTET",1,0,["हिंदी","English","Maths","Science","General GK"]],
+["Teaching","uptet","UPTET / Super TET",1,0,["हिंदी","English","Maths","Science","Reasoning","General GK","UP GK","Current Affairs"]],
+["Teaching","bpsc-tre","BPSC TRE",1,0,["हिंदी","English","Maths","Reasoning","General GK","Science","Current Affairs"]],
+["Banking","ibps-po","IBPS PO",1,0.25,["Maths","Reasoning","English","Economy","Current Affairs","Computer"]],
+["Banking","ibps-clerk","IBPS Clerk",1,0.25,["Maths","Reasoning","English","Economy","Current Affairs","Computer"]],
+["Banking","sbi-po","SBI PO / Clerk",1,0.25,["Maths","Reasoning","English","Economy","Current Affairs","Computer"]],
+["Other","bpsc","BPSC Prelims",1,0.33,["History","Polity","Geography","Economy","Science","Current Affairs","General GK"]],
+["Other","state-psc","Other State PSC",1,0.33,ALLG],
+["Other","custom","Practice (Custom)",1,0.25,SUBJECTS]
+].map(e=>({g:e[0],id:e[1],n:e[2],m:e[3],neg:e[4],sub:e[5]}));
+const STATES=["Uttar Pradesh","Bihar","Andhra Pradesh","Arunachal Pradesh","Assam","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttarakhand","West Bengal","Andaman & Nicobar","Chandigarh","Dadra & Nagar Haveli and Daman & Diu","Lakshadweep","Puducherry"];
+
+// ---------- storage ----------
+const LS={get(k,d){try{const v=localStorage.getItem('qv_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('qv_'+k,JSON.stringify(v))}catch(e){}}};
+let prof=LS.get('prof',{nm:'',st:'Uttar Pradesh',ct:''}),seen=new Set(LS.get('seen',[])),hist=LS.get('hist',[]);
+const STATIC=RAW.concat(RAW2).map((r,i)=>({id:'s'+i,s:SUBN[r[0]],q:r[1],o:r[2].split('|'),a:r[3],x:r[4]}));
+const CNT={};STATIC.forEach(q=>CNT[q.s]=(CNT[q.s]||0)+1);
+
+// ---------- setup flow ----------
+let pick_ex=null,pick_sub=new Set();
+const pages=['s1','s2','s3','s4','test','res'];
+function show(p){pages.forEach(x=>$('#'+x).classList.toggle('hide',x!=p));$('#head').classList.toggle('hide',p=='test');
+  const n=['s1','s2','s3','s4'].indexOf(p);$$('#steps i').forEach((i,k)=>i.classList.toggle('on',k<=n));$('#steps').classList.toggle('hide',n<0);scrollTo(0,0)}
+$$('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
+
+$('#st').innerHTML=STATES.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#nm').value=prof.nm;$('#st').value=prof.st;$('#ct').value=prof.ct;
+function drawHist(){$('#hist').innerHTML=hist.length?hist.slice(0,8).map(h=>`<div class="rowx"><span>${esc(h.ex)} · ${esc(h.d)}</span><b>${h.s} / ${h.m}</b></div>`).join(''):'Abhi koi test nahi diya.'}
+drawHist();
+
+$('#go1').onclick=()=>{const nm=$('#nm').value.trim(),ct=$('#ct').value.trim();
+  if(nm.length<2){$('#e1').textContent='Apna naam likho.';return}if(!ct){$('#e1').textContent='Apna district / city likho.';return}
+  $('#e1').textContent='';prof={nm,st:$('#st').value,ct};LS.set('prof',prof);drawEx();show('s2')};
+
+function drawEx(){const gs=[...new Set(EX.map(e=>e.g))];
+  $('#exList').innerHTML=gs.map(g=>`<div class="grp">${esc(g)}</div><div class="exs">${EX.filter(e=>e.g==g).map(e=>`<button class="ex${pick_ex==e?' on':''}" data-id="${e.id}">${esc(e.n)}</button>`).join('')}</div>`).join('')}
+$('#exList').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;pick_ex=EX.find(x=>x.id==b.dataset.id);pick_sub=new Set(pick_ex.sub);drawEx();$('#e2').textContent=''});
+$('#go2').onclick=()=>{if(!pick_ex){$('#e2').textContent='Koi ek exam chuno.';return}drawSub();show('s3')};
+
+function drawSub(){$('#exNote').textContent=`${pick_ex.n} — subjects chuno (ek ya zyada).`;
+  $('#subList').innerHTML=SUBJECTS.map(s=>`<button class="chip${pick_sub.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}<small>${GEN[s]?'∞':(CNT[s]||0)}</small></button>`).join('');
+  $('#allSub').classList.toggle('on',pick_sub.size==SUBJECTS.length)}
+$('#subList').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s;pick_sub.has(s)?pick_sub.delete(s):pick_sub.add(s);drawSub();$('#e3').textContent=''});
+$('#allSub').onclick=()=>{pick_sub=new Set(SUBJECTS);drawSub()};
+$('#exSub').onclick=()=>{pick_sub=new Set(pick_ex.sub);drawSub()};
+$('#go3').onclick=()=>{if(!pick_sub.size){$('#e3').textContent='Kam se kam ek subject chuno.';return}
+  $('#who4').innerHTML=`<span><b>${esc(prof.nm)}</b> · ${esc(prof.ct)}, ${esc(prof.st)}</span><span>${esc(pick_ex.n)}</span>`;
+  $('#mk').value=pick_ex.m;$('#ng').value=pick_ex.neg;setQn(+$('#qn').value||25);show('s4')};
+
+const QN=[10,20,25,50,100,150,200],TM=[5,10,15,20,30,45,60,90,120];
+function chipRow(el,arr,cur,suf){el.innerHTML=arr.map(v=>`<button class="chip${v==cur?' on':''}" data-v="${v}">${v}${suf}</button>`).join('')}
+function setQn(n){$('#qn').value=n;chipRow($('#qnChips'),QN,n,'');setTm(Math.max(1,Math.round(n*0.8)))}
+function setTm(n){$('#tm').value=n;chipRow($('#tmChips'),TM,n,' min')}
+$('#qnChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setQn(+b.dataset.v)});
+$('#tmChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setTm(+b.dataset.v)});
+$('#qn').oninput=()=>chipRow($('#qnChips'),QN,+$('#qn').value,'');
+$('#tm').oninput=()=>chipRow($('#tmChips'),TM,+$('#tm').value,' min');
+
+// ---------- build paper ----------
+function genQ(s){const r=pick(GEN[s])();return{id:'g'+Date.now().toString(36)+rnd(0,1e9),s,q:r.q,o:r.o,a:0,x:r.x}}
+function buildPaper(n,subs){
+  const pools={};subs.forEach(s=>{const all=shuf(STATIC.filter(q=>q.s==s));pools[s]=all.filter(q=>!seen.has(q.id)).concat(all.filter(q=>seen.has(q.id)))});
+  const out=[],texts=new Set();let i=0,guard=0;const order=shuf(subs);
+  while(out.length<n&&guard<n*60){guard++;const s=order[i++%order.length];let q=null;
+    const fresh=pools[s].length&&!seen.has(pools[s][0].id);
+    if(GEN[s]&&(!pools[s].length||(!fresh&&rnd(0,1))||rnd(0,2)==0)){for(let t=0;t<25&&!q;t++){const g=genQ(s);if(!texts.has(g.q))q=g}}
+    if(!q&&pools[s].length)q=pools[s].shift();
+    if(!q&&GEN[s]){for(let t=0;t<25&&!q;t++){const g=genQ(s);if(!texts.has(g.q))q=g}}
+    if(!q||texts.has(q.q))continue;texts.add(q.q);out.push(q)}
+  return shuf(out).map(q=>({...q,ord:shuf(q.o.map((_,k)=>k))}))}
+
+// ---------- test ----------
+let S=null,tick=null;
+$('#go4').onclick=()=>{const n=Math.round(+$('#qn').value),tm=+$('#tm').value,mk=+$('#mk').value,ng=+$('#ng').value;
+  if(!(n>=5&&n<=500)){$('#e4').textContent='Sawal 5 se 500 ke beech rakho.';return}
+  if(!(tm>=1&&tm<=300)){$('#e4').textContent='Timer 1 se 300 minute ke beech rakho.';return}
+  if(!(mk>0)||!(ng>=0)){$('#e4').textContent='Marks sahi bharo.';return}
+  const list=buildPaper(n,[...pick_sub]);
+  if(list.length<n)$('#e4').textContent=`Chune hue subjects mein ${list.length} sawal hi bane.`;else $('#e4').textContent='';
+  S={list,i:0,ans:{},mark:new Set(),vis:new Set([0]),mk,ng,lim:tm*60,t0:Date.now(),ex:pick_ex,subs:[...pick_sub],n,tm,done:false};
+  $('#tTitle').textContent=pick_ex.n;clearInterval(tick);tickFn();tick=setInterval(tickFn,1000);show('test');drawQ()};
+function tickFn(){if(!S||S.done)return;const left=S.lim-Math.floor((Date.now()-S.t0)/1000);
+  if(left<=0){$('#timer').textContent='00:00';finish(true);return}
+  const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+  $('#timer').textContent=(h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#timer').classList.toggle('low',left<=60)}
+function drawQ(){const q=S.list[S.i],ch=S.ans[S.i];S.vis.add(S.i);
+  $('#qno').textContent=`Question ${S.i+1} of ${S.list.length}`;$('#qsub').textContent=q.s;
+  $('#pbar').style.width=(Object.keys(S.ans).length/S.list.length*100)+'%';
+  $('#qt').textContent=q.q;
+  $('#opts').innerHTML=q.ord.map((oi,k)=>`<button class="opt${oi===ch?' sel':''}" data-o="${oi}"><span class="bub">${'ABCD'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+  $('#mark').textContent=S.mark.has(S.i)?'Unmark':'Mark for review';
+  $('#prev').disabled=S.i==0;$('#next').textContent=S.i==S.list.length-1?'Save':'Save & Next →';
+  $('#pal').innerHTML=S.list.map((_,k)=>`<button data-k="${k}" class="${S.ans[k]!==undefined?'a':S.vis.has(k)?'v':''}${S.mark.has(k)?' m':''}${k==S.i?' cur':''}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||S.done)return;S.ans[S.i]=+b.dataset.o;drawQ()});
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.i=+b.dataset.k;drawQ()});
+$('#prev').onclick=()=>{if(S.i>0){S.i--;drawQ()}};
+$('#next').onclick=()=>{if(S.i<S.list.length-1){S.i++;drawQ()}else confirmSubmit()};
+$('#clr').onclick=()=>{delete S.ans[S.i];drawQ()};
+$('#mark').onclick=()=>{S.mark.has(S.i)?S.mark.delete(S.i):S.mark.add(S.i);drawQ()};
+document.addEventListener('keydown',e=>{if($('#test').classList.contains('hide')||!$('#sheet').classList.contains('hide'))return;const k=e.key.toUpperCase();
+  if(k.length==1&&'ABCD'.includes(k))$$('#opts .opt')['ABCD'.indexOf(k)]?.click();if(e.key=='ArrowRight')$('#next').click();if(e.key=='ArrowLeft')$('#prev').click()});
+
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.remove('hide')}
+const closeSheet=()=>$('#sheet').classList.add('hide');
+function confirmSubmit(){const a=Object.keys(S.ans).length,n=S.list.length;
+  sheet(`<h2>Test submit karein?</h2><div class="rows"><div class="rowx"><span>Answered</span><b>${a}</b></div><div class="rowx"><span>Not answered</span><b>${n-a}</b></div><div class="rowx"><span>Marked for review</span><b>${S.mark.size}</b></div></div>
+  <div class="row2"><button class="btn ghost" id="shNo">Wapas test pe</button><button class="btn" id="shYes">Haan, submit</button></div>`);
+  $('#shNo').onclick=closeSheet;$('#shYes').onclick=()=>{closeSheet();finish(false)}}
+$('#sub').onclick=confirmSubmit;
+$('#quit').onclick=()=>sheet(`<h2>Test chhod dein?</h2><p>Is test ke jawab save nahi honge.</p><div class="row2"><button class="btn ghost" id="shNo">Test jaari rakho</button><button class="btn" id="shYes">Haan, exit</button></div>`)||($('#shNo').onclick=closeSheet,$('#shYes').onclick=()=>{closeSheet();clearInterval(tick);S=null;show('s4')});
+
+// ---------- result ----------
+const r2b=v=>Math.round(v*100)/100;
+function finish(auto){if(!S||S.done)return;S.done=true;clearInterval(tick);
+  const used=Math.min(S.lim,Math.round((Date.now()-S.t0)/1000));let c=0,w=0,sk=0;const bySub={};
+  S.list.forEach((q,k)=>{const a=S.ans[k],b=bySub[q.s]=bySub[q.s]||[0,0,0];if(a===undefined){sk++;b[2]++}else if(a==q.a){c++;b[0]++}else{w++;b[1]++}if(q.id[0]=='s')seen.add(q.id)});
+  LS.set('seen',[...seen]);
+  const n=S.list.length,max=r2b(n*S.mk),neg=r2b(w*S.ng),score=r2b(c*S.mk-neg),pct=max?r2b(score/max*100):0,acc=c+w?Math.round(c/(c+w)*100):0;
+  S.res={c,w,sk,n,max,neg,score,pct,used};
+  hist.unshift({ex:S.ex.n,d:new Date().toLocaleDateString('en-IN'),s:score,m:max});hist=hist.slice(0,30);LS.set('hist',hist);drawHist();
+  const mm=s=>`${Math.floor(s/60)} min ${s%60} s`;
+  $('#res').innerHTML=`
+  <div class="card">
+   <div class="who"><span><b>${esc(prof.nm)}</b> · ${esc(prof.ct)}, ${esc(prof.st)}</span><span>${esc(S.ex.n)}</span></div>
+   ${auto?'<p class="err">Time khatam — test apne aap submit ho gaya.</p>':''}
+   <div class="sc" style="margin-top:12px">
+    <div><div class="small">Aapka score</div><div class="score">${score}</div><div>out of ${max} · ${pct}%</div></div>
+    <div class="air" id="air"><span>All India Rank</span><b id="airN">…</b><span id="airT">Rank nikal rahe hain…</span></div>
+   </div>
+   <div class="rows">
+    <div class="rowx"><span>Sahi (+${S.mk} each)</span><b style="color:var(--ok)">${c}</b></div>
+    <div class="rowx"><span>Galat (−${S.ng} each)</span><b style="color:var(--bad)">${w}</b></div>
+    <div class="rowx"><span>Chhode (0)</span><b>${sk}</b></div>
+    <div class="rowx"><span>Negative marking se kate</span><b style="color:var(--bad)">−${neg}</b></div>
+    <div class="rowx"><span>Accuracy (attempted mein)</span><b>${acc}%</b></div>
+    <div class="rowx"><span>Time liya</span><b>${mm(used)} / ${S.tm} min</b></div>
+   </div>
+   <h3 style="margin-top:18px;font-size:18px">Subject-wise</h3>
+   <div class="rows">${Object.entries(bySub).map(([s,b])=>`<div class="rowx"><span>${esc(s)}</span><b>${b[0]} ✓ · ${b[1]} ✗ · ${b[2]} –</b></div>`).join('')}</div>
+   <div class="row2"><button class="btn" id="again">Naya test (same settings)</button><button class="btn ghost" id="chg">Exam / subject badlo</button></div>
+  </div>
+  <div class="card"><h2>Solutions</h2>
+   <div class="chips" id="flt" style="margin-top:8px"><button class="chip on" data-f="all">Sab (${n})</button><button class="chip" data-f="bad">Galat (${w})</button><button class="chip" data-f="sk">Chhode (${sk})</button><button class="chip" data-f="ok">Sahi (${c})</button></div>
+   <div id="sols"></div></div>`;
+  drawSols('all');
+  $('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#flt .chip').forEach(x=>x.classList.toggle('on',x==b));drawSols(b.dataset.f)};
+  $('#again').onclick=()=>$('#go4').click();
+  $('#chg').onclick=()=>{drawEx();show('s2')};
+  show('res');rank();}
+function drawSols(f){$('#sols').innerHTML=S.list.map((q,k)=>{const a=S.ans[k],st=a===undefined?'sk':a==q.a?'ok':'bad';if(f!='all'&&f!=st)return'';
+  return `<div class="rv ${st}"><p><b>Q${k+1}.</b> ${esc(q.q)}<span class="tag">${esc(q.s)}</span></p>
+  <p class="m">Aapka jawab: <b>${a===undefined?'Chhoda':esc(q.o[a])}</b>${st=='bad'?' ✗':st=='ok'?' ✓':''}</p>
+  <p class="m">Sahi jawab: <b style="color:var(--ok)">${esc(q.o[q.a])}</b></p><div class="x">${esc(q.x||'')}</div></div>`}).join('')||'<p class="small">Is list mein koi sawal nahi.</p>'}
+
+// ---------- All India Rank (shared across everyone who uses this app) ----------
+async function rank(){const R=S.res,ex=S.ex,set=(n,t)=>{$('#airN').textContent=n;$('#airT').textContent=t};
+  const dbP=window.claude?.use?Promise.all([claude.use('db'),claude.use('user')]):Promise.resolve([null,null]);
+  let to;const timeout=new Promise(r=>to=setTimeout(()=>r('timeout'),10000));
+  try{const got=await Promise.race([dbP,timeout]);if(got=='timeout'||!got[0]){set('—','All India Rank sirf Claude wale link pe dikhti hai. Aapka score is phone mein save hai.');return}
+    const [db,user]=got,uid=user?await user.id():null;
+    const snap=await Promise.race([db.collection('results').limit(1000).get(),timeout]);clearTimeout(to);
+    if(snap=='timeout'){set('—','Rank server se jawab nahi aaya, baad mein dekho.');return}
+    const others=[];let mine=null;
+    snap.docs.forEach(d=>{const v=d.data()||{},e=v.ex&&v.ex[ex.id];if(!e||typeof e.p!='number')return;if(d.id===uid)mine=v;else others.push(e)});
+    const better=others.filter(e=>e.p>R.pct||(e.p==R.pct&&(e.t||1e9)<R.used)).length,total=others.length+1,air=better+1;
+    set('#'+air,`${total} students mein se (Quiz Vishal · ${ex.n}) · aap ${total-air} se aage`);
+    if(uid){const best=mine&&mine.ex&&mine.ex[ex.id];
+      if(!best||R.pct>best.p||(R.pct==best.p&&R.used<(best.t||1e9))){
+        const body={nm:String(prof.nm).slice(0,40),pl:`${prof.ct}, ${prof.st}`.slice(0,80),ex:{...(mine&&mine.ex||{}),[ex.id]:{p:R.pct,s:R.score,m:R.max,t:R.used,at:new Date().toISOString()}}};
+        try{await db.doc('results/'+uid).set(body)}catch(e){$('#airT').textContent+=' (aapka score rank list mein save nahi ho paaya)'}}}
+  }catch(e){clearTimeout(to);set('—','Rank abhi nahi mil paayi.')}}
+
+show('s1');
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body></html>
