@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="hi"><head>
+<html lang="en" translate="no"><head>
+<meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c2185b">
@@ -9,7 +10,19 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Quiz Vishal</title>
+<title>Quiz Vishal App – Free Govt Exam MCQ Mock Test (UPSC, SSC, Railway, UP Police)</title>
+<meta name="description" content="Quiz Vishal – free MCQ mock test app for UPSC, SSC CGL, CHSL, GD, Railway NTPC, Group D, UPPSC, UPSSSC PET, UP Police, CTET, UPTET, Banking. Timer, negative marking, score and solutions in Hindi & English.">
+<meta name="keywords" content="Quiz Vishal, Quiz Vishal App, govt exam quiz, MCQ mock test, UPSC quiz, SSC GD mock test, UP Police mock test, UPSSSC PET quiz, CTET quiz, Railway NTPC mock test, GK quiz Hindi">
+<meta name="author" content="Vishal Gond">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://gondvishal069-sketch.github.io/quiz-vishal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quiz Vishal App – Govt Exam MCQ Mock Test">
+<meta property="og:description" content="Free mock tests for UPSC, SSC, Railway, UP exams, Police, TET and Banking with timer, negative marking and solutions.">
+<meta property="og:url" content="https://gondvishal069-sketch.github.io/quiz-vishal/">
+<meta property="og:image" content="https://gondvishal069-sketch.github.io/quiz-vishal/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quiz Vishal","alternateName":"Quiz Vishal App","url":"https://gondvishal069-sketch.github.io/quiz-vishal/","applicationCategory":"EducationalApplication","operatingSystem":"Android, iOS, Web","inLanguage":["hi","en"],"description":"Free MCQ mock test app for UPSC, SSC, Railway, UP state exams, Police, TET and Banking with timer, negative marking and solutions.","author":{"@type":"Person","name":"Vishal Gond"},"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,7 +71,7 @@ input[type=text],input[type=number],select{width:100%;min-height:48px;padding:10
 .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chip small{opacity:.7;margin-left:4px}
 .who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
-.who b{color:var(--ink)}
+.who b,.who h2{color:var(--ink)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line);padding:8px max(4vw,14px)}
 .bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .bar .grow{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,11 +116,20 @@ input[type=text],input[type=number],select{width:100%;min-height:48px;padding:10
 .rv .x{white-space:pre-line;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid currentColor;margin-left:6px}
 .hist{font-size:15px}
+textarea{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:16px/1.5 Hind,system-ui,sans-serif;resize:vertical}
+.orow{display:flex;gap:10px;align-items:center;margin-top:8px}.orow input[type=radio]{width:26px;height:26px;flex:none;accent-color:var(--acc)}
+pre.fmt{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:8px 0}
+.item{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.item p{margin:0}.item .btn{flex:none;padding:6px 12px;min-height:40px}
+.paper{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;background:var(--paper)}
+.paper b{display:block}.paper span{font-size:14px;color:var(--mute)}
+.note{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 
+<noscript><p>Quiz Vishal is a free govt exam MCQ mock test app for UPSC, SSC, Railway, UPPSC, UPSSSC PET, UP Police, CTET and Banking. Please enable JavaScript to start the quiz.</p></noscript>
 <header class="top" id="head"><div class="in">
-<div><h1>Quiz Vishal</h1><p>UPSC · SSC · Railway · UP exams · Police · TET · Banking — MCQ mock test</p></div>
+<div><h1>Quiz Vishal</h1><p>Quiz Vishal App — UPSC · SSC · Railway · UP exams · Police · TET · Banking ke free MCQ mock test</p></div>
 <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
 </div></header>
 
@@ -125,7 +147,97 @@ input[type=text],input[type=number],select{width:100%;min-height:48px;padding:10
 <p class="err" id="e1"></p>
 <div class="row2"><button class="btn" id="go1">Aage badho →</button></div>
 </div>
+<div class="card hide" id="papersBox"><h2 style="font-size:22px">Question Papers</h2><p class="small">Poora paper — fixed sawal, timer aur marking ke saath. Upar naam aur city bhar ke paper pe tap karo.</p><div id="papers"></div><p class="err" id="ePap"></p></div>
 <div class="card hist" id="histBox"><h2 style="font-size:20px">Pichle results</h2><div id="hist" class="small">Abhi koi test nahi diya.</div></div>
+<p class="small" style="text-align:center;margin:22px 0 0"><span id="dataInfo"></span> · <a href="#admin" style="color:var(--mute)">Admin</a></p>
+</main>
+
+<!-- ADMIN -->
+<main class="wrap hide" id="adm">
+<div class="card">
+<div class="who" style="align-items:center"><h2>Admin panel</h2><button class="btn ghost" id="admBack">← App pe wapas</button></div>
+<p class="small">Yahan jo bhi banaoge wo pehle sirf <b>is phone</b> pe save hoga (aap ise turant app mein test kar sakte ho). Sabke phone pe bhejne ke liye <b>Publish</b> tab ke steps karo.</p>
+<div class="chips" id="admTabs" style="margin-top:10px"><button class="chip on" data-t="one">Ek sawal</button><button class="chip" data-t="bulk">Bulk paste</button><button class="chip" data-t="paper">Question paper</button><button class="chip" data-t="list">Mere sawal</button><button class="chip" data-t="pub">Publish</button></div>
+<div class="note" id="admState"></div>
+</div>
+
+<div class="card" data-p="one">
+<h2>Naya sawal</h2>
+<label class="lab" for="aSub">Subject</label><input type="text" id="aSub" list="subDL" placeholder="Jaise: History, Polity, Physics…">
+<datalist id="subDL"></datalist>
+<label class="lab" for="aQ">Sawal</label><textarea id="aQ" rows="3" placeholder="Sawal yahan likho…"></textarea>
+<label class="lab">Options — sahi option ke aage wala gol dabao</label>
+<div class="orow"><input type="radio" name="aA" value="0" aria-label="A sahi"><input type="text" id="aO0" placeholder="Option A"></div>
+<div class="orow"><input type="radio" name="aA" value="1" aria-label="B sahi"><input type="text" id="aO1" placeholder="Option B"></div>
+<div class="orow"><input type="radio" name="aA" value="2" aria-label="C sahi"><input type="text" id="aO2" placeholder="Option C"></div>
+<div class="orow"><input type="radio" name="aA" value="3" aria-label="D sahi"><input type="text" id="aO3" placeholder="Option D"></div>
+<label class="lab" for="aX">Solution / explanation</label><textarea id="aX" rows="3" placeholder="Sahi jawab kyun hai…"></textarea>
+<p class="err" id="aErr"></p>
+<div class="row2"><button class="btn" id="aAdd">Sawal save karo</button></div>
+</div>
+
+<div class="card hide" data-p="bulk">
+<h2>Bulk paste</h2>
+<p class="small">Ek saath bahut saare sawal is format mein paste karo. Har sawal ke beech <b>ek khaali line</b> chhodo. "Subject:" ek baar likh do to aage ke sawalon pe bhi lagega.</p>
+<pre class="fmt">Subject: History
+Q: Plassey ka yudh kab hua?
+A) 1757
+B) 1764
+C) 1857
+D) 1526
+Ans: A
+Sol: Robert Clive ne Siraj-ud-Daulah ko haraya.
+
+Q: Buxar ka yudh kab hua?
+A) 1757
+B) 1764
+C) 1761
+D) 1576
+Ans: B
+Sol: 1764 mein.</pre>
+<textarea id="bTxt" rows="12" placeholder="Yahan paste karo…"></textarea>
+<div class="row2"><button class="btn" id="bAdd">Sab sawal add karo</button></div>
+<p class="msg" id="bMsg"></p>
+</div>
+
+<div class="card hide" data-p="paper">
+<h2>Question paper banao</h2>
+<p class="small">Paper ke sawal isi order mein aayenge, options shuffle nahi honge — bilkul asli paper jaisa.</p>
+<label class="lab" for="pT">Paper ka naam</label><input type="text" id="pT" maxlength="80" placeholder="Jaise: SSC GD 2024 — Practice Set 1">
+<div class="two">
+<div><label class="lab" for="pE">Exam</label><input type="text" id="pE" maxlength="60" placeholder="Jaise: SSC GD"></div>
+<div><label class="lab" for="pM">Time (minute)</label><input type="number" id="pM" min="1" max="300" value="60"></div>
+<div><label class="lab" for="pK">Sahi pe marks</label><input type="number" id="pK" step="0.25" min="0.25" value="2"></div>
+<div><label class="lab" for="pN">Galat pe minus</label><input type="number" id="pN" step="0.01" min="0" value="0.5"></div>
+</div>
+<label class="lab" for="pTxt">Paper ke sawal (Bulk paste wale format mein)</label>
+<textarea id="pTxt" rows="12" placeholder="Q: …&#10;A) …&#10;B) …&#10;C) …&#10;D) …&#10;Ans: …&#10;Sol: …"></textarea>
+<div class="row2"><button class="btn" id="pAdd">Paper save karo</button></div>
+<p class="msg" id="pMsg"></p>
+<h3 style="margin-top:18px;font-size:18px">Bane hue papers</h3>
+<div id="pList" class="small"></div>
+</div>
+
+<div class="card hide" data-p="list">
+<h2>Mere sawal</h2>
+<input type="text" id="lQ" placeholder="Sawal ya subject search karo…" style="margin-top:8px">
+<div id="lList" style="margin-top:6px"></div>
+</div>
+
+<div class="card hide" data-p="pub">
+<h2>Sabke liye publish karo</h2>
+<p id="pubInfo"></p>
+<div class="row2"><button class="btn" id="pubDl">data.json download karo</button><button class="btn ghost" id="pubCopy">Copy karo</button></div>
+<p class="msg" id="pubMsg"></p>
+<ol>
+<li>Upar <b>data.json download karo</b> dabao (file Downloads mein aayegi).</li>
+<li>GitHub pe apna <b>quiz-vishal</b> repo kholo → <b>Add file → Upload files</b>.</li>
+<li>Downloaded <b>data.json</b> chuno → <b>Commit changes</b>. (Purani data.json apne aap badal jayegi.)</li>
+<li>2–3 minute baad sabke app mein naye sawal aur papers aa jayenge.</li>
+</ol>
+<p class="small">Koi aur bhi #admin khol sakta hai, par wo sirf apne phone pe draft bana payega — GitHub pe upload sirf aap (repo ke maalik) kar sakte ho.</p>
+<details style="margin-top:12px"><summary class="small">Advanced: is phone ke draft hatao (published wapas lao)</summary><div class="row2"><button class="btn ghost" id="pubReset">Draft hatao</button></div></details>
+</div>
 </main>
 
 <!-- STEP 2: exam -->
@@ -658,9 +770,48 @@ let prof=LS.get('prof',{nm:'',st:'Uttar Pradesh',ct:''}),seen=new Set(LS.get('se
 const STATIC=RAW.concat(RAW2).map((r,i)=>({id:'s'+i,s:SUBN[r[0]],q:r[1],o:r[2].split('|'),a:r[3],x:r[4]}));
 const CNT={};STATIC.forEach(q=>CNT[q.s]=(CNT[q.s]||0)+1);
 
+// ---------- custom questions & papers (data.json + admin drafts) ----------
+const EMPTY=()=>({v:1,updated:'',questions:[],papers:[]});
+let PUB=cleanData(LS.get('pub',null)),WORK=LS.get('work',null),pubLoaded=!!LS.get('pub',null);
+const sig=d=>JSON.stringify([d.questions,d.papers]);
+const dirty=()=>!!WORK&&sig(WORK)!==sig(PUB);
+const DATA=()=>dirty()?WORK:PUB;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function cleanQ(r){if(!r||typeof r!='object')return null;const o=(r.options||r.o||[]).map(x=>String(x).trim()).filter(Boolean),a=+(r.answer??r.a),q=String(r.q||r.question||'').trim();
+  if(!q||o.length<2||!(a>=0&&a<o.length))return null;return{id:String(r.id||uid()),subject:String(r.subject||r.s||'General GK').trim()||'General GK',q,options:o.slice(0,5),answer:a,solution:String(r.solution||r.x||'').trim()}}
+function cleanData(d){const out=EMPTY();if(!d||typeof d!='object')return out;out.updated=String(d.updated||'');
+  out.questions=(Array.isArray(d.questions)?d.questions:[]).map(cleanQ).filter(Boolean);
+  out.papers=(Array.isArray(d.papers)?d.papers:[]).map(p=>{const qs=(Array.isArray(p.questions)?p.questions:[]).map(cleanQ).filter(Boolean);
+    return qs.length&&p.title?{id:String(p.id||uid()),title:String(p.title).slice(0,100),exam:String(p.exam||'').slice(0,60),minutes:Math.min(300,Math.max(1,+p.minutes||60)),marks:+p.marks>0?+p.marks:1,neg:+p.neg>=0?+p.neg:0,questions:qs}:null}).filter(Boolean);
+  return out}
+const toQ=r=>({id:'c'+r.id,s:r.subject,q:r.q,o:r.options,a:r.answer,x:r.solution});
+const POOL=()=>STATIC.concat(DATA().questions.map(toQ));
+const cnt=s=>POOL().filter(q=>q.s==s).length;
+const allSubs=()=>[...new Set(SUBJECTS.concat(DATA().questions.map(q=>q.subject)))];
+function parseBulk(txt,defSub){const out=[],bad=[];let sub=defSub||'General GK';
+  txt.replace(/\r/g,'').split(/\n\s*\n/).forEach((b,bi)=>{if(!b.trim())return;let q='',opts=[],ans=null,sol='',cur=null;
+    b.split('\n').forEach(line=>{const l=line.trim();if(!l)return;let m;
+      if(m=l.match(/^(?:subject|sub|विषय)\s*[:：-]\s*(.+)$/i)){sub=m[1].trim();cur=null}
+      else if(m=l.match(/^(?:q(?:ues(?:tion)?)?|प्रश्न|प्र)\s*\.?\s*\d*\s*[\.:：)\-]\s*(.*)$/i)||(!q&&(m=l.match(/^\d+\s*[\.:)]\s*(.+)$/)))){q=m[1];cur='q'}
+      else if(m=l.match(/^\(?([A-Ea-e])\s*[\)\.:：]\s*(.*)$/)){opts['ABCDE'.indexOf(m[1].toUpperCase())]=m[2].trim();cur=null}
+      else if(m=l.match(/^(?:ans(?:wer)?|correct(?: answer)?|उत्तर|सही उत्तर)\s*[:：\-]?\s*\(?([A-Ea-e1-5])\)?\s*$/i)){const c=m[1].toUpperCase();ans=/\d/.test(c)?+c-1:'ABCDE'.indexOf(c);cur=null}
+      else if(m=l.match(/^(?:sol(?:ution)?|exp(?:lanation)?|हल|व्याख्या)\s*[:：\-]\s*(.*)$/i)){sol=m[1];cur='x'}
+      else if(cur=='q')q+='\n'+l;else if(cur=='x')sol+='\n'+l;else if(!q){q=l;cur='q'}});
+    const full=[];for(let k=0;k<5;k++)if(opts[k]!=null&&opts[k]!=='')full.push(opts[k]);else break;
+    const r=cleanQ({subject:sub,q,options:full,answer:ans,solution:sol});
+    if(r&&ans<full.length)out.push(r);else bad.push(bi+1)});
+  return{out,bad}}
+async function loadData(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok){PUB=cleanData(await r.json());LS.set('pub',PUB);pubLoaded=true}else if(r.status==404){PUB=EMPTY();pubLoaded=true}}catch(e){PUB=cleanData(LS.get('pub',null))}
+  if(WORK&&!dirty()){WORK=null;LS.set('work',null)}refreshData()}
+function refreshData(){const d=DATA();drawPapers();
+  $('#dataInfo').textContent=`${STATIC.length+d.questions.length} sawal · ${d.papers.length} papers${dirty()?' · draft (sirf is phone pe)':''}`;
+  if(!$('#adm').classList.contains('hide'))admDraw()}
+function drawPapers(){const ps=DATA().papers;$('#papersBox').classList.toggle('hide',!ps.length);
+  $('#papers').innerHTML=ps.map(p=>`<button class="paper" data-id="${esc(p.id)}"><span><b>${esc(p.title)}</b><span>${p.exam?esc(p.exam)+' · ':''}${p.questions.length} sawal · ${p.minutes} min · +${p.marks}/−${p.neg}</span></span><span class="btn" style="padding:8px 14px">Start</span></button>`).join('')}
+
 // ---------- setup flow ----------
 let pick_ex=null,pick_sub=new Set();
-const pages=['s1','s2','s3','s4','test','res'];
+const pages=['s1','s2','s3','s4','test','res','adm'];
 function show(p){pages.forEach(x=>$('#'+x).classList.toggle('hide',x!=p));$('#head').classList.toggle('hide',p=='test');
   const n=['s1','s2','s3','s4'].indexOf(p);$$('#steps i').forEach((i,k)=>i.classList.toggle('on',k<=n));$('#steps').classList.toggle('hide',n<0);scrollTo(0,0)}
 $$('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
@@ -680,10 +831,10 @@ $('#exList').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)
 $('#go2').onclick=()=>{if(!pick_ex){$('#e2').textContent='Koi ek exam chuno.';return}drawSub();show('s3')};
 
 function drawSub(){$('#exNote').textContent=`${pick_ex.n} — subjects chuno (ek ya zyada).`;
-  $('#subList').innerHTML=SUBJECTS.map(s=>`<button class="chip${pick_sub.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}<small>${GEN[s]?'∞':(CNT[s]||0)}</small></button>`).join('');
-  $('#allSub').classList.toggle('on',pick_sub.size==SUBJECTS.length)}
+  $('#subList').innerHTML=allSubs().map(s=>`<button class="chip${pick_sub.has(s)?' on':''}" data-s="${esc(s)}">${esc(s)}<small>${GEN[s]?'∞':cnt(s)}</small></button>`).join('');
+  $('#allSub').classList.toggle('on',pick_sub.size==allSubs().length)}
 $('#subList').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s;pick_sub.has(s)?pick_sub.delete(s):pick_sub.add(s);drawSub();$('#e3').textContent=''});
-$('#allSub').onclick=()=>{pick_sub=new Set(SUBJECTS);drawSub()};
+$('#allSub').onclick=()=>{pick_sub=new Set(allSubs());drawSub()};
 $('#exSub').onclick=()=>{pick_sub=new Set(pick_ex.sub);drawSub()};
 $('#go3').onclick=()=>{if(!pick_sub.size){$('#e3').textContent='Kam se kam ek subject chuno.';return}
   $('#who4').innerHTML=`<span><b>${esc(prof.nm)}</b> · ${esc(prof.ct)}, ${esc(prof.st)}</span><span>${esc(pick_ex.n)}</span>`;
@@ -701,7 +852,7 @@ $('#tm').oninput=()=>chipRow($('#tmChips'),TM,+$('#tm').value,' min');
 // ---------- build paper ----------
 function genQ(s){const r=pick(GEN[s])();return{id:'g'+Date.now().toString(36)+rnd(0,1e9),s,q:r.q,o:r.o,a:0,x:r.x}}
 function buildPaper(n,subs){
-  const pools={};subs.forEach(s=>{const all=shuf(STATIC.filter(q=>q.s==s));pools[s]=all.filter(q=>!seen.has(q.id)).concat(all.filter(q=>seen.has(q.id)))});
+  const pools={};subs.forEach(s=>{const all=shuf(POOL().filter(q=>q.s==s));pools[s]=all.filter(q=>!seen.has(q.id)).concat(all.filter(q=>seen.has(q.id)))});
   const out=[],texts=new Set();let i=0,guard=0;const order=shuf(subs);
   while(out.length<n&&guard<n*60){guard++;const s=order[i++%order.length];let q=null;
     const fresh=pools[s].length&&!seen.has(pools[s][0].id);
@@ -719,8 +870,16 @@ $('#go4').onclick=()=>{const n=Math.round(+$('#qn').value),tm=+$('#tm').value,mk
   if(!(mk>0)||!(ng>=0)){$('#e4').textContent='Marks sahi bharo.';return}
   const list=buildPaper(n,[...pick_sub]);
   if(list.length<n)$('#e4').textContent=`Chune hue subjects mein ${list.length} sawal hi bane.`;else $('#e4').textContent='';
-  S={list,i:0,ans:{},mark:new Set(),vis:new Set([0]),mk,ng,lim:tm*60,t0:Date.now(),ex:pick_ex,subs:[...pick_sub],n,tm,done:false};
-  $('#tTitle').textContent=pick_ex.n;clearInterval(tick);tickFn();tick=setInterval(tickFn,1000);show('test');drawQ()};
+  startTest(list,pick_ex,mk,ng,tm,null)};
+function startTest(list,ex,mk,ng,tm,again){
+  S={list,i:0,ans:{},mark:new Set(),vis:new Set([0]),mk,ng,lim:tm*60,t0:Date.now(),ex,subs:[],n:list.length,tm,done:false,again};
+  $('#tTitle').textContent=ex.n;clearInterval(tick);tickFn();tick=setInterval(tickFn,1000);show('test');drawQ()}
+function profOk(errEl){const nm=$('#nm').value.trim(),ct=$('#ct').value.trim();
+  if(nm.length<2){errEl.textContent='Pehle upar apna naam likho.';$('#nm').focus();return false}if(!ct){errEl.textContent='Pehle upar apna district / city likho.';$('#ct').focus();return false}
+  errEl.textContent='';prof={nm,st:$('#st').value,ct};LS.set('prof',prof);return true}
+function startPaper(p){const list=p.questions.map((r,k)=>({...toQ(r),id:'p'+p.id+'_'+k,ord:r.options.map((_,i)=>i)}));
+  startTest(list,{n:p.title,id:'paper-'+p.id},p.marks,p.neg,p.minutes,()=>startPaper(p))}
+$('#papers').addEventListener('click',e=>{const b=e.target.closest('.paper');if(!b)return;const p=DATA().papers.find(x=>x.id==b.dataset.id);if(p&&profOk($('#ePap')))startPaper(p)});
 function tickFn(){if(!S||S.done)return;const left=S.lim-Math.floor((Date.now()-S.t0)/1000);
   if(left<=0){$('#timer').textContent='00:00';finish(true);return}
   const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
@@ -729,7 +888,7 @@ function drawQ(){const q=S.list[S.i],ch=S.ans[S.i];S.vis.add(S.i);
   $('#qno').textContent=`Question ${S.i+1} of ${S.list.length}`;$('#qsub').textContent=q.s;
   $('#pbar').style.width=(Object.keys(S.ans).length/S.list.length*100)+'%';
   $('#qt').textContent=q.q;
-  $('#opts').innerHTML=q.ord.map((oi,k)=>`<button class="opt${oi===ch?' sel':''}" data-o="${oi}"><span class="bub">${'ABCD'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+  $('#opts').innerHTML=q.ord.map((oi,k)=>`<button class="opt${oi===ch?' sel':''}" data-o="${oi}"><span class="bub">${'ABCDE'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
   $('#mark').textContent=S.mark.has(S.i)?'Unmark':'Mark for review';
   $('#prev').disabled=S.i==0;$('#next').textContent=S.i==S.list.length-1?'Save':'Save & Next →';
   $('#pal').innerHTML=S.list.map((_,k)=>`<button data-k="${k}" class="${S.ans[k]!==undefined?'a':S.vis.has(k)?'v':''}${S.mark.has(k)?' m':''}${k==S.i?' cur':''}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}
@@ -755,7 +914,7 @@ $('#quit').onclick=()=>sheet(`<h2>Test chhod dein?</h2><p>Is test ke jawab save 
 const r2b=v=>Math.round(v*100)/100;
 function finish(auto){if(!S||S.done)return;S.done=true;clearInterval(tick);
   const used=Math.min(S.lim,Math.round((Date.now()-S.t0)/1000));let c=0,w=0,sk=0;const bySub={};
-  S.list.forEach((q,k)=>{const a=S.ans[k],b=bySub[q.s]=bySub[q.s]||[0,0,0];if(a===undefined){sk++;b[2]++}else if(a==q.a){c++;b[0]++}else{w++;b[1]++}if(q.id[0]=='s')seen.add(q.id)});
+  S.list.forEach((q,k)=>{const a=S.ans[k],b=bySub[q.s]=bySub[q.s]||[0,0,0];if(a===undefined){sk++;b[2]++}else if(a==q.a){c++;b[0]++}else{w++;b[1]++}if(q.id[0]=='s'||q.id[0]=='c')seen.add(q.id)});
   LS.set('seen',[...seen]);
   const n=S.list.length,max=r2b(n*S.mk),neg=r2b(w*S.ng),score=r2b(c*S.mk-neg),pct=max?r2b(score/max*100):0,acc=c+w?Math.round(c/(c+w)*100):0;
   S.res={c,w,sk,n,max,neg,score,pct,used};
@@ -786,7 +945,7 @@ function finish(auto){if(!S||S.done)return;S.done=true;clearInterval(tick);
    <div id="sols"></div></div>`;
   drawSols('all');
   $('#flt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#flt .chip').forEach(x=>x.classList.toggle('on',x==b));drawSols(b.dataset.f)};
-  $('#again').onclick=()=>$('#go4').click();
+  $('#again').onclick=()=>S.again?S.again():$('#go4').click();
   $('#chg').onclick=()=>{drawEx();show('s2')};
   show('res');rank();}
 function drawSols(f){$('#sols').innerHTML=S.list.map((q,k)=>{const a=S.ans[k],st=a===undefined?'sk':a==q.a?'ok':'bad';if(f!='all'&&f!=st)return'';
@@ -812,7 +971,44 @@ async function rank(){const R=S.res,ex=S.ex,set=(n,t)=>{$('#airN').textContent=n
         try{await db.doc('results/'+uid).set(body)}catch(e){$('#airT').textContent+=' (aapka score rank list mein save nahi ho paaya)'}}}
   }catch(e){clearTimeout(to);set('—','Rank abhi nahi mil paayi.')}}
 
-show('s1');
+// ---------- admin ----------
+const work=()=>{if(!WORK)WORK=JSON.parse(JSON.stringify(PUB));return WORK};
+const saveWork=()=>{WORK.updated=new Date().toISOString();LS.set('work',WORK);refreshData()};
+let admTab='one';
+function admDraw(){const d=DATA(),dq=d.questions.length;
+  $('#admState').innerHTML=!pubLoaded?'<b>Ruko:</b> published sawal abhi load nahi hue. Internet on karke app dobara kholo, tabhi naye sawal jodo.':dirty()?`<b>Draft:</b> ${dq} sawal, ${d.papers.length} papers — abhi sirf is phone pe. Sabko bhejne ke liye <b>Publish</b> tab dekho.`:`Sab published hai: ${dq} aapke sawal, ${d.papers.length} papers.`;
+  $$('#admTabs .chip').forEach(c=>c.classList.toggle('on',c.dataset.t==admTab));$$('#adm [data-p]').forEach(c=>c.classList.toggle('hide',c.dataset.p!=admTab));
+  $('#subDL').innerHTML=allSubs().map(x=>`<option value="${esc(x)}">`).join('');
+  if(admTab=='list'){const f=$('#lQ').value.trim().toLowerCase(),qs=d.questions.filter(q=>!f||(q.q+' '+q.subject).toLowerCase().includes(f));
+    $('#lList').innerHTML=qs.length?qs.slice(0,300).map(q=>`<div class="item"><div><p><b>${esc(q.subject)}</b> · ${esc(q.q)}</p><p class="small">Sahi: ${esc(q.options[q.answer])}</p></div><button class="btn ghost" data-del="${esc(q.id)}">Hatao</button></div>`).join(''):'<p class="small">Abhi koi sawal nahi. "Ek sawal" ya "Bulk paste" se jodo.</p>'}
+  if(admTab=='paper')$('#pList').innerHTML=d.papers.length?d.papers.map(p=>`<div class="item"><div><p><b>${esc(p.title)}</b></p><p class="small">${p.questions.length} sawal · ${p.minutes} min · +${p.marks}/−${p.neg}</p></div><button class="btn ghost" data-delp="${esc(p.id)}">Hatao</button></div>`).join(''):'Abhi koi paper nahi.';
+  if(admTab=='pub')$('#pubInfo').innerHTML=`Is file mein jayenge: <b>${dq}</b> sawal aur <b>${d.papers.length}</b> papers.${dirty()?'':' (Koi naya badlav nahi — sab pehle se published hai.)'}`}
+$('#admTabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;admTab=b.dataset.t;admDraw()});
+$('#admBack').onclick=()=>{history.replaceState(null,'',location.pathname);show('s1')};
+function route(){if(location.hash=='#admin'){show('adm');admDraw()}else if(!$('#adm').classList.contains('hide'))show('s1')}
+addEventListener('hashchange',route);
+$('#aAdd').onclick=()=>{const o=[0,1,2,3].map(k=>$('#aO'+k).value.trim()),r=document.querySelector('input[name=aA]:checked'),e=$('#aErr');
+  if(!$('#aQ').value.trim()){e.textContent='Sawal likho.';return}if(o.filter(Boolean).length<4){e.textContent='Chaaron options bharo.';return}if(!r){e.textContent='Sahi option ka gol dabao.';return}
+  const q=cleanQ({subject:$('#aSub').value,q:$('#aQ').value,options:o,answer:+r.value,solution:$('#aX').value});if(!q){e.textContent='Kuch galat hai, dobara dekho.';return}
+  work().questions.push(q);saveWork();['aQ','aX','aO0','aO1','aO2','aO3'].forEach(k=>$('#'+k).value='');r.checked=false;e.style.color='var(--ok)';e.textContent='Sawal save ho gaya ✓ (subject waisa hi rakha hai, agla sawal likho)';setTimeout(()=>{e.textContent='';e.style.color=''},3000)};
+$('#bAdd').onclick=()=>{const {out,bad}=parseBulk($('#bTxt').value),m=$('#bMsg');
+  if(out.length){work().questions.push(...out);saveWork();$('#bTxt').value=''}
+  m.style.color=out.length?'var(--ok)':'var(--bad)';m.textContent=`${out.length} sawal add hue.`+(bad.length?` ${bad.length} sawal format galat hone se chhoot gaye (number: ${bad.slice(0,15).join(', ')}) — Q, A) B) C) D), Ans: check karo.`:'')};
+$('#pAdd').onclick=()=>{const t=$('#pT').value.trim(),m=$('#pMsg'),{out,bad}=parseBulk($('#pTxt').value,$('#pE').value.trim()||'General GK');
+  m.style.color='var(--bad)';if(!t){m.textContent='Paper ka naam likho.';return}if(!out.length){m.textContent='Koi sahi sawal nahi mila — format check karo.';return}
+  work().papers.push({id:uid(),title:t,exam:$('#pE').value.trim(),minutes:Math.min(300,Math.max(1,+$('#pM').value||60)),marks:+$('#pK').value>0?+$('#pK').value:1,neg:+$('#pN').value>=0?+$('#pN').value:0,questions:out});saveWork();
+  m.style.color='var(--ok)';m.textContent=`Paper "${t}" save hua: ${out.length} sawal.`+(bad.length?` ${bad.length} sawal format galat hone se chhoote (number: ${bad.slice(0,15).join(', ')}).`:'');$('#pT').value='';$('#pTxt').value='';admDraw()};
+let delArm=null;
+function armDel(btn,fn){if(delArm!==btn){if(delArm)delArm.textContent='Hatao';delArm=btn;btn.textContent='Pakka?';return}delArm=null;fn()}
+$('#lList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)armDel(b,()=>{work().questions=WORK.questions.filter(q=>q.id!=b.dataset.del);saveWork();admDraw()})});
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('[data-delp]');if(b)armDel(b,()=>{work().papers=WORK.papers.filter(p=>p.id!=b.dataset.delp);saveWork();admDraw()})});
+$('#lQ').oninput=admDraw;
+const exportTxt=()=>JSON.stringify({...DATA(),v:1,updated:new Date().toISOString()},null,1);
+$('#pubDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportTxt()],{type:'application/json'}));a.download='data.json';document.body.appendChild(a);a.click();a.remove();$('#pubMsg').style.color='var(--ok)';$('#pubMsg').textContent='data.json download ho gayi — ab GitHub pe upload karo.'};
+$('#pubCopy').onclick=async()=>{try{await navigator.clipboard.writeText(exportTxt());$('#pubMsg').style.color='var(--ok)';$('#pubMsg').textContent='Copy ho gaya. GitHub pe data.json kholo → ✏️ edit → sab hata ke paste → Commit.'}catch(e){$('#pubMsg').style.color='var(--bad)';$('#pubMsg').textContent='Copy nahi hua — Download wala button use karo.'}};
+let rsArm=false;$('#pubReset').onclick=()=>{if(!rsArm){rsArm=true;$('#pubReset').textContent='Pakka? Draft mit jayega';return}rsArm=false;WORK=null;LS.set('work',null);$('#pubReset').textContent='Draft hatao';refreshData();admDraw()};
+
+show('s1');route();refreshData();loadData();
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
